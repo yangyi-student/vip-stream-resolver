@@ -34,7 +34,7 @@ APP_NAME = "VIP Stream Resolver"
 APP_VERSION = "3.1.0"
 AUTHOR = "zhiye"
 APP_TITLE = APP_NAME + " · by " + AUTHOR
-CONFIG_SCHEMA = "https://raw.githubusercontent.com/zhiye/vip-stream-resolver/main/parsers.schema.json"
+CONFIG_SCHEMA = "https://raw.githubusercontent.com/yangyi-student/vip-stream-resolver/main/parsers.schema.json"
 
 # ------------------------------------------------------------------
 # 789 直解引擎（api-api.789jiexi.net）

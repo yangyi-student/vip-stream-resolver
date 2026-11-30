@@ -38,7 +38,7 @@ A Windows desktop application for resolving supported video-page links through c
 ### 源码运行
 
 ```powershell
-git clone https://github.com/zhiye/vip-stream-resolver.git
+git clone https://github.com/yangyi-student/vip-stream-resolver.git
 cd vip-stream-resolver
 python vip_stream_resolver.py
 ```
@@ -185,7 +185,7 @@ It includes a Tk desktop workbench, configurable resolver tiers, a loopback-only
 ### Run from source
 
 ```powershell
-git clone https://github.com/zhiye/vip-stream-resolver.git
+git clone https://github.com/yangyi-student/vip-stream-resolver.git
 cd vip-stream-resolver
 python vip_stream_resolver.py
 ```

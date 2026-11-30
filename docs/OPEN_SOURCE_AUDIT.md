@@ -82,9 +82,9 @@
 |---|---|
 | 离线测试 | 71 项全部通过（含图标资产校验） |
 | `pip check` | 无损坏依赖 |
-| EXE | 12,696,218 字节，产品名 `VIP Stream Resolver`，版本 3.1.0，公司 `zhiye` |
-| EXE SHA-256 | `0879657C00D5B547F7ADD3FBEB3F805B9CC64EBF141E254453609E3F55EB0742` |
-| ZIP SHA-256 | `790E29BA3A6A59BAEC1A4EE54372ACB19E76F153420823409DD991DB09A80477` |
+| EXE | 12,695,414 字节，产品名 `VIP Stream Resolver`，版本 3.1.0，公司 `zhiye` |
+| EXE SHA-256 | `A09337909B5BE3419F9ED95ADBEAAFD3AB5641968724872613393484917F9FBF` |
+| ZIP SHA-256 | `1613CFE7DC7FBEA56946A73C09E4EA8668B3060714E94B473B863A4812F1F2AA` |
 | 图标 | `app.ico` 16/24/32/48/64/128/256 七档；从 EXE 提取的 32×32 图标与 `app.ico` 对应帧像素差为 0 |
 | 签名状态 | `NotSigned`（未配置代码签名证书，发布页需如实标注） |
 | ZIP 内容 | 14 项：EXE、配置与 Schema、README、MIT 许可证、第三方声明、hls.js 及其许可证、Apache-2.0、用户指南、审计报告、`app.ico`、`app.png` |
@@ -101,6 +101,8 @@
 - 取消按钮只停止界面呈现，底层网络任务不会强制中断，已列为后续改进项。
 - 若要在公开仓库长期维护，建议在 CI 中复跑离线测试，并对发布 ZIP 做哈希公布。
 
-## 9. 暂停边界
+## 9. 发布边界
 
-本轮允许的操作限于本地整理、安全修复、测试、独立仓库初始化与本地提交准备。尚未创建 GitHub 仓库、配置 remote、登录 GitHub、推送分支或发布 Release。后续链接操作等待用户下一条明确指令。
+本地整理、安全修复、测试、构建与独立仓库初始化均已完成。发布使用 `tools/publish.ps1`：先检查目标仓库是否存在（存在即中止），再创建仓库、设置 origin 与 topics，最后只执行一条 `git push`，失败立即停止且不重试。推送账号为 `yangyi-student`，代码署名仍为 zhiye。
+
+令牌来自本机 Git Credential Manager，通过 `GIT_CONFIG_*` 环境变量传给 git，不写入 `.git/config`、不出现在命令行参数中。

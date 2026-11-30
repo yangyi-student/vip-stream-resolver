@@ -31,4 +31,4 @@ All notable changes to VIP Stream Resolver are documented here. Dates use ISO 86
 
 The pre-release audit identified local cross-origin proxy exposure, disabled TLS verification, unbounded downloads and prefetch creation, and misleading network-behavior text. Version 3.1.0 implements code-level controls and offline regression coverage for these findings.
 
-[3.1.0]: https://github.com/zhiye/vip-stream-resolver/releases/tag/v3.1.0
+[3.1.0]: https://github.com/yangyi-student/vip-stream-resolver/releases/tag/v3.1.0

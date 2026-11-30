@@ -33,6 +33,7 @@ param(
     [string]$Description = 'Windows desktop video-link resolver with a loopback HLS player, offline-tested security boundaries and bilingual documentation.',
     [string[]]$Topics = @('hls', 'video', 'desktop-app', 'python', 'tkinter', 'security'),
     [switch]$Private,
+    [switch]$SkipCreate,
     [switch]$DryRun
 )
 
@@ -95,6 +96,10 @@ if (-not $Owner) {
 }
 
 # ---------------------------------------------------------------- duplicate guard
+if ($SkipCreate) {
+    Write-Step 'SkipCreate: assuming the repository already exists'
+    Write-Host "   target: https://github.com/$Owner/$Repo"
+} else {
 Write-Step "check whether $Owner/$Repo already exists (single GET)"
 $exists = $false
 try {
@@ -121,6 +126,7 @@ $payload = @{
 }
 $created = Invoke-GitHub 'https://api.github.com/user/repos' 'Post' $payload
 Write-Host "   create# $($created.html_url)"
+}
 
 # ---------------------------------------------------------------- remote
 Write-Step 'configure origin'
