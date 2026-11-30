@@ -6,7 +6,8 @@ All notable changes to VIP Stream Resolver are documented here. Dates use ISO 86
 
 ### Added
 
-- English project identity, `vip-stream-resolver` executable, and zhiye attribution.
+- GitHub Release `v3.1.0` carrying the Windows executable, the release archive and `SHA256SUMS.txt`.
+- English project identity, `vip-stream-resolver` executable, and yangyi-student attribution.
 - Bilingual Chinese and English README, user guide, contribution guide, security policy, and code of conduct.
 - Bilingual disclaimer covering tool scope, lack of platform affiliation, third-party dependency, user responsibility, warranty and liability limits, and rights-holder notices.
 - MIT License, hls.js Apache-2.0 license materials, artifact hash, and provenance record.
@@ -16,7 +17,7 @@ All notable changes to VIP Stream Resolver are documented here. Dates use ISO 86
 ### Changed
 
 - Rewrote the README as a landing page: centred logo, status badges, quick links, Mermaid data-flow diagram, aligned tables, collapsible FAQ and per-language anchors.
-- Maintainer and contributor identity is now the `@yangyi-student` account; `zhiye` remains the author attribution. Added `.github/CODEOWNERS`.
+- Maintainer and contributor identity is now the `@yangyi-student` account, which is also the author attribution. Added `.github/CODEOWNERS`.
 - Replaced the application icon with the supplied artwork; the window and taskbar icon now use the same 256×256 PNG, embedded in the executable.
 - Added `assets/icon-source.jpg` and `tools/make_icons.py` so the icon set (16–256) is reproducible.
 - Separated source files from generated binaries and archives; renamed source and screenshot paths.

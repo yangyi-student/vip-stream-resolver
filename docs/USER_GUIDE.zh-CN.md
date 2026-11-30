@@ -1,6 +1,6 @@
 # VIP Stream Resolver 使用指南
 
-版本：3.1.0 · 维护者：zhiye
+版本：3.1.0 · 维护者：yangyi-student
 
 ## 启动与播放
 
@@ -53,7 +53,7 @@ python vip_stream_resolver.py --serve 8765
 | `vip-stream-resolver.exe` | 单文件 Windows 程序 |
 | `parsers.json` | 可修改的第三方线路配置 |
 | `README.md` | 中英文项目说明 |
-| `LICENSE` | 原始代码 MIT 许可证，署名 zhiye |
+| `LICENSE` | 原始代码 MIT 许可证，署名 yangyi-student |
 | `THIRD_PARTY_NOTICES.md` | hls.js 来源、哈希和第三方声明 |
 | `licenses/` | 第三方许可正文 |
 

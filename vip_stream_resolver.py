@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-# Copyright (c) 2026 zhiye
+# Copyright (c) 2026 yangyi-student
 # SPDX-License-Identifier: MIT
 """VIP Stream Resolver 3.1.0 — desktop video-link resolver and local HLS player.
 
@@ -32,7 +32,7 @@ from net_security import (
 
 APP_NAME = "VIP Stream Resolver"
 APP_VERSION = "3.1.0"
-AUTHOR = "zhiye"
+AUTHOR = "yangyi-student"
 APP_TITLE = APP_NAME + " · by " + AUTHOR
 CONFIG_SCHEMA = "https://raw.githubusercontent.com/yangyi-student/vip-stream-resolver/main/parsers.schema.json"
 
@@ -45,7 +45,7 @@ JX_REFERER = "https://api-api.789jiexi.net/jiexi.php?url="
 JX_KEY = "e1aca235013445cb706fe003834be25d"
 JX_AES_KEY = b"ARTPLAYERliUlanG"
 JX_AES_IV = b"ArtplayerliUlanG"
-DISCLAIMER = "VIP Stream Resolver · 视频链接解析与本地播放 · 作者：zhiye"
+DISCLAIMER = "VIP Stream Resolver · 视频链接解析与本地播放 · 作者：yangyi-student"
 
 UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
       "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36")
@@ -2371,7 +2371,7 @@ DESIGN_H = 676
 
 WIN_TITLE = APP_NAME + " · 影视解析工作台"
 HINT_TEXT = "粘贴链接后按 Enter 开始解析   ·   Ctrl + Enter 复制解析直链"
-DISCLAIMER = "VIP Stream Resolver · 视频链接解析与本地播放 · 作者：zhiye"
+DISCLAIMER = "VIP Stream Resolver · 视频链接解析与本地播放 · 作者：yangyi-student"
 
 PLATFORMS = (
     ("爱奇艺", "https://www.iqiyi.com", "#00BE06", "iqy"),

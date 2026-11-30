@@ -1,4 +1,4 @@
-# Copyright (c) 2026 zhiye
+# Copyright (c) 2026 yangyi-student
 # SPDX-License-Identifier: MIT
 # Build VIP Stream Resolver 3.1.0 with Python 3.11+ on 64-bit Windows.
 [CmdletBinding()]
@@ -56,11 +56,11 @@ VSVersionInfo(
   ffi=FixedFileInfo(filevers=(3, 1, 0, 0), prodvers=(3, 1, 0, 0), mask=0x3f,
     flags=0x0, OS=0x40004, fileType=0x1, subtype=0x0, date=(0, 0)),
   kids=[StringFileInfo([StringTable('080404b0', [
-    StringStruct('CompanyName', 'zhiye'),
+    StringStruct('CompanyName', 'yangyi-student'),
     StringStruct('FileDescription', 'VIP Stream Resolver'),
     StringStruct('FileVersion', '3.1.0'),
     StringStruct('InternalName', 'vip-stream-resolver'),
-    StringStruct('LegalCopyright', 'Copyright (c) 2026 zhiye'),
+    StringStruct('LegalCopyright', 'Copyright (c) 2026 yangyi-student'),
     StringStruct('OriginalFilename', 'vip-stream-resolver.exe'),
     StringStruct('ProductName', 'VIP Stream Resolver'),
     StringStruct('ProductVersion', '3.1.0')])]),

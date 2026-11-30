@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-# Copyright (c) 2026 zhiye
+# Copyright (c) 2026 yangyi-student
 # SPDX-License-Identifier: MIT
 """Network boundaries for the local player. Standard library only."""
 import ipaddress

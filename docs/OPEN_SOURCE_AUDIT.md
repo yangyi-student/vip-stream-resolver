@@ -2,7 +2,7 @@
 
 - 项目：**VIP Stream Resolver**
 - 版本：**3.1.0**
-- 维护者：**[@yangyi-student](https://github.com/yangyi-student)**（代码署名 zhiye）
+- 维护者：**[@yangyi-student](https://github.com/yangyi-student)**
 - 审计日期：2026-11-30
 - 范围：原 `vip追剧软件_v2` 项目中的 Python、HTML、JSON、PowerShell、hls.js、图片、二进制及 Git 边界。
 - 状态：本地整理、修复和离线验收；GitHub 仓库关联与推送尚未执行。
@@ -40,7 +40,7 @@
 
 ## 4. 第三方许可与构建供应链
 
-- 原始项目代码：MIT，Copyright (c) 2026 zhiye。
+- 原始项目代码：MIT，Copyright (c) 2026 yangyi-student。
 - hls.js 1.5.17：Apache-2.0；上游项目 `video-dev/hls.js`。
 - 上游库：`https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js`。
 - 上游原始文件：413,952 字节，SHA-256 `484054E8CD03D3F6D1781FB7F402BDC318D8A4C527F933A95C624E27CC9A9470`。
@@ -82,9 +82,9 @@
 |---|---|
 | 离线测试 | 72 项全部通过（含图标资产与 README 结构校验） |
 | `pip check` | 无损坏依赖 |
-| EXE | 12,695,414 字节，产品名 `VIP Stream Resolver`，版本 3.1.0，公司 `zhiye` |
-| EXE SHA-256 | `A09337909B5BE3419F9ED95ADBEAAFD3AB5641968724872613393484917F9FBF` |
-| ZIP SHA-256 | `1613CFE7DC7FBEA56946A73C09E4EA8668B3060714E94B473B863A4812F1F2AA` |
+| EXE | 12,696,405 字节，产品名 `VIP Stream Resolver`，版本 3.1.0，公司 `yangyi-student` |
+| EXE SHA-256 | `A3CE1655DB7EDE7C52C97532966547AD70673AD26CA3490F72E4DB3544139222` |
+| ZIP SHA-256 | `E383CE23D3F1423B7284867E0561B56659CC3515BFD89D6907E86145C24A50AC` |
 | 图标 | `app.ico` 16/24/32/48/64/128/256 七档；从 EXE 提取的 32×32 图标与 `app.ico` 对应帧像素差为 0 |
 | 签名状态 | `NotSigned`（未配置代码签名证书，发布页需如实标注） |
 | ZIP 内容 | 14 项：EXE、配置与 Schema、README、MIT 许可证、第三方声明、hls.js 及其许可证、Apache-2.0、用户指南、审计报告、`app.ico`、`app.png` |
@@ -103,6 +103,6 @@
 
 ## 9. 发布边界
 
-本地整理、安全修复、测试、构建与独立仓库初始化均已完成。发布使用 `tools/publish.ps1`：先检查目标仓库是否存在（存在即中止），再创建仓库、设置 origin 与 topics，最后只执行一条 `git push`，失败立即停止且不重试。推送账号为 `yangyi-student`，代码署名仍为 zhiye。
+本地整理、安全修复、测试、构建与独立仓库初始化均已完成。发布使用 `tools/publish.ps1`：先检查目标仓库是否存在（存在即中止），再创建仓库、设置 origin 与 topics，最后只执行一条 `git push`，失败立即停止且不重试。推送账号为 `yangyi-student`，与项目作者署名一致。
 
 令牌来自本机 Git Credential Manager，通过 `GIT_CONFIG_*` 环境变量传给 git，不写入 `.git/config`、不出现在命令行参数中。

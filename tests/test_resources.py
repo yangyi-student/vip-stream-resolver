@@ -1,4 +1,4 @@
-# Copyright (c) 2026 zhiye
+# Copyright (c) 2026 yangyi-student
 # SPDX-License-Identifier: MIT
 """Repository, third-party and release-preparation invariants."""
 import hashlib
@@ -16,7 +16,7 @@ class ReleaseResourceTests(unittest.TestCase):
         source = (ROOT / "vip_stream_resolver.py").read_text(encoding="utf-8")
         self.assertIn('APP_NAME = "VIP Stream Resolver"', source)
         self.assertIn('APP_VERSION = "3.1.0"', source)
-        self.assertIn('AUTHOR = "zhiye"', source)
+        self.assertIn('AUTHOR = "yangyi-student"', source)
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
         for heading in ("## 中文", "## English"):
             self.assertIn(heading, readme)
@@ -28,7 +28,7 @@ class ReleaseResourceTests(unittest.TestCase):
     def test_required_licenses_and_third_party_provenance(self):
         license_text = (ROOT / "LICENSE").read_text(encoding="utf-8")
         self.assertIn("MIT License", license_text)
-        self.assertIn("Copyright (c) 2026 zhiye", license_text)
+        self.assertIn("Copyright (c) 2026 yangyi-student", license_text)
         notices = (ROOT / "THIRD_PARTY_NOTICES.md").read_text(encoding="utf-8")
         for text in ("hls.js", "1.5.17", "Apache", "cdn.jsdelivr.net", "484054E8"):
             self.assertIn(text, notices)

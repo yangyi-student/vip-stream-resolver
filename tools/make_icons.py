@@ -1,4 +1,4 @@
-# Copyright (c) 2026 zhiye
+# Copyright (c) 2026 yangyi-student
 # SPDX-License-Identifier: MIT
 """Regenerate app.ico and app.png from assets/icon-source.jpg.
 

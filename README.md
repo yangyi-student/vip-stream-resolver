@@ -11,7 +11,7 @@
 <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-3.1.0-5B8CFF?style=flat-square" alt="Version"></a>
 </p>
 <p><a href="#中文">中文</a> · <a href="#english">English</a> · <a href="docs/USER_GUIDE.zh-CN.md">使用指南</a> · <a href="SECURITY.md">安全策略</a> · <a href="docs/OPEN_SOURCE_AUDIT.md">审计报告</a></p>
-<p><sub>作者 Author <b>zhiye</b> · 维护者 Maintainer <a href="https://github.com/yangyi-student">@yangyi-student</a></sub></p>
+<p><sub>作者 &amp; 维护者 Author &amp; Maintainer <a href="https://github.com/yangyi-student">@yangyi-student</a></sub></p>
 </div>
 
 ---
@@ -167,8 +167,7 @@ tests/                   离线测试 · 显式在线集成脚本
 
 | 角色 | 身份 |
 |:---|:---|
-| 作者 / 署名 | **zhiye** |
-| 维护者 / 贡献者 | **[@yangyi-student](https://github.com/yangyi-student)** |
+| 作者 / 维护者 | **[@yangyi-student](https://github.com/yangyi-student)** |
 
 贡献流程与代码约定见 [CONTRIBUTING.md](CONTRIBUTING.md)，漏洞反馈见 [SECURITY.md](SECURITY.md)，社区行为准则见 [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)。
 
@@ -334,8 +333,7 @@ The program collects nothing and has no telemetry or self-updater. The page URL 
 
 | Role | Identity |
 |:---|:---|
-| Author | **zhiye** |
-| Maintainer / contributor | **[@yangyi-student](https://github.com/yangyi-student)** |
+| Author / maintainer | **[@yangyi-student](https://github.com/yangyi-student)** |
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for the workflow and code conventions, [SECURITY.md](SECURITY.md) for vulnerability reports, and [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) for community expectations.
 
