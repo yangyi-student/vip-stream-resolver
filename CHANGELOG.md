@@ -1,0 +1,31 @@
+# Changelog
+
+All notable changes to VIP Stream Resolver are documented here. Dates use ISO 8601.
+
+## [3.1.0] - 2026-11-30
+
+### Added
+
+- English project identity, `vip-stream-resolver` executable, and zhiye attribution.
+- Bilingual Chinese and English README, user guide, contribution guide, security policy, and code of conduct.
+- MIT License, hls.js Apache-2.0 license materials, artifact hash, and provenance record.
+- Strict `parsers.json` validation and JSON Schema.
+- Offline regression tests for network boundaries, local API authentication, caches, and configuration.
+
+### Changed
+
+- Separated source files from generated binaries and archives; renamed source and screenshot paths.
+- Replaced default build-time online resolver checks with offline tests and an explicit integration-test command.
+- Restored HTTPS certificate-chain and hostname validation.
+- Enforced per-hop URL validation and public-address checks for remote requests and redirects.
+- Added random per-process API sessions, exact Host/Origin checks, Sec-Fetch-Site checks, CSP, and nosniff.
+- Replaced remote iframe fallback with an explicit external link.
+- Limited reads, segment size, cache bytes, in-flight downloads, and prefetch workers.
+- Removed incomplete `ui_kit` dependency by using the UI toolkit defined in the same source file.
+- Replaced partial-ID manifest aliases with exact URL keys and removed routine URL-bearing disk logs.
+
+### Security
+
+The pre-release audit identified local cross-origin proxy exposure, disabled TLS verification, unbounded downloads and prefetch creation, and misleading network-behavior text. Version 3.1.0 implements code-level controls and offline regression coverage for these findings.
+
+[3.1.0]: https://github.com/zhiye/vip-stream-resolver/releases/tag/v3.1.0

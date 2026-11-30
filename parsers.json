@@ -1,0 +1,65 @@
+{
+  "version": 2,
+  "parsers": [
+    {
+      "name": "YParse 主线路",
+      "url": "https://jx.yparse.com/index.php?url=",
+      "tier": 0
+    },
+    {
+      "name": "YParse 镜像",
+      "url": "https://yparse.ik9.cc/index.php?url=",
+      "tier": 0
+    },
+    {
+      "name": "YParse 直连",
+      "url": "https://jx.yparse.com/?url=",
+      "tier": 0
+    },
+    {
+      "name": "OK 解析",
+      "url": "https://okjx.cc/?url=",
+      "tier": 1
+    },
+    {
+      "name": "ikanbot",
+      "url": "https://jx.ikanbot.com/?url=",
+      "tier": 1
+    },
+    {
+      "name": "点点解析",
+      "url": "https://jx.diandian.com/?url=",
+      "tier": 2
+    },
+    {
+      "name": "SDYY",
+      "url": "https://jx.sdyy.com/?url=",
+      "tier": 2
+    },
+    {
+      "name": "Goudy",
+      "url": "https://jx.goudy.com/?url=",
+      "tier": 3
+    },
+    {
+      "name": "Henghengmao",
+      "url": "https://jx.henghengmao.com/?url=",
+      "tier": 3
+    },
+    {
+      "name": "M1907",
+      "url": "https://z1.m1907.cn/?jx=",
+      "tier": 3
+    },
+    {
+      "name": "TVB8",
+      "url": "https://jx.tvb8.com/?url=",
+      "tier": 3
+    },
+    {
+      "name": "4KDQ",
+      "url": "https://jx.4kdq.com/?url=",
+      "tier": 4
+    }
+  ]
+}

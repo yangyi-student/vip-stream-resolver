@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Environments and tooling
+.venv/
+venv/
+.env
+.env.*
+!.env.example
+.vscode/
+.idea/
+
+# Build and release artifacts
+build/
+dist/
+release/
+*.spec
+*.exe
+*.zip
+VIP追剧神器_分享包/
+
+# Runtime data and local material
+*.log
+vip_player.log
+_local_archive/
+.DS_Store
+Thumbs.db

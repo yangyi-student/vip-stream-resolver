@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>VIP Stream Resolver Player</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<style>
+  :root{
+    --ink:#eaf1ff; --muted:#9fb2d6; --accent:#5b8cff; --accent2:#8b5cf6;
+    --glass:rgba(255,255,255,.075); --line:rgba(255,255,255,.14);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:#000;overflow:hidden;
+            font-family:"Microsoft YaHei UI","PingFang SC","Segoe UI",system-ui,sans-serif;
+            color:var(--ink);-webkit-font-smoothing:antialiased}
+  ::selection{background:rgba(91,140,255,.35)}
+  #stage{position:relative;width:100%;height:100%}
+  video{width:100%;height:100%;background:#000;display:block;outline:none}
+
+  .scrim-top{position:fixed;left:0;right:0;top:0;height:150px;pointer-events:none;z-index:14;
+    background:linear-gradient(180deg,rgba(3,6,12,.78) 0%,rgba(3,6,12,.34) 46%,rgba(3,6,12,0) 100%)}
+  .scrim-bot{position:fixed;left:0;right:0;bottom:0;height:170px;pointer-events:none;z-index:14;
+    background:linear-gradient(0deg,rgba(3,6,12,.80) 0%,rgba(3,6,12,.30) 48%,rgba(3,6,12,0) 100%)}
+
+  #chrome{position:fixed;left:18px;top:16px;z-index:20;pointer-events:none;
+          display:flex;flex-direction:column;gap:8px;max-width:62vw}
+  .brand{display:inline-flex;align-items:center;gap:8px;align-self:flex-start;
+    padding:5px 11px 5px 8px;border-radius:999px;font-size:11.5px;letter-spacing:.4px;
+    color:#dce7ff;background:rgba(12,20,36,.55);border:1px solid rgba(120,160,255,.22);
+    backdrop-filter:blur(14px) saturate(160%);-webkit-backdrop-filter:blur(14px) saturate(160%)}
+  .brand .mark{width:16px;height:16px;border-radius:6px;
+    background:linear-gradient(135deg,#4f7cff,#a855f7);display:inline-block;position:relative}
+  .brand .mark:after{content:"";position:absolute;left:5.6px;top:4.4px;width:0;height:0;
+    border-left:6px solid #fff;border-top:4px solid transparent;border-bottom:4px solid transparent}
+  #hud{font-size:13px;line-height:1.65;color:#bfd3f7;text-shadow:0 1px 6px rgba(0,0,0,.85);
+       max-width:62vw;pointer-events:none;padding-left:2px}
+
+  #bar{position:fixed;right:16px;top:14px;z-index:20;display:flex;gap:8px;align-items:center;
+       padding:7px;border-radius:14px;background:rgba(10,16,28,.52);
+       border:1px solid rgba(120,160,255,.16);
+       backdrop-filter:blur(16px) saturate(160%);-webkit-backdrop-filter:blur(16px) saturate(160%)}
+  #bar button{background:rgba(255,255,255,.055);color:#cfdcf7;border:1px solid rgba(255,255,255,.10);
+    border-radius:9px;padding:7px 11px;font-size:12px;line-height:1;cursor:pointer;
+    font-family:inherit;transition:background .16s ease,border-color .16s ease,color .16s ease,transform .08s ease}
+  #bar button:hover{background:rgba(255,255,255,.13);border-color:rgba(150,180,255,.42);color:#fff}
+  #bar button:active{transform:translateY(1px)}
+  #bar button.on{background:linear-gradient(135deg,#4f7cff,#7a5bff);border-color:transparent;color:#fff;
+    box-shadow:0 6px 18px rgba(79,124,255,.35)}
+
+  #err{position:fixed;inset:0;display:none;align-items:center;justify-content:center;
+       background:rgba(4,7,13,.88);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+       z-index:30;padding:26px}
+  .errcard{width:min(460px,92vw);padding:26px 26px 22px;border-radius:18px;text-align:center;
+    background:linear-gradient(180deg,rgba(18,28,46,.96),rgba(10,16,28,.96));
+    border:1px solid rgba(120,150,220,.20);box-shadow:0 24px 70px rgba(0,0,0,.55)}
+  .erricon{width:46px;height:46px;margin:0 auto 14px;border-radius:14px;display:grid;place-items:center;
+    background:rgba(255,107,129,.13);border:1px solid rgba(255,107,129,.36);color:#ff8296;
+    font-size:22px;font-weight:700}
+  #errmsg{font-size:14px;line-height:1.75;color:#dbe5fa;white-space:pre-wrap;word-break:break-word}
+  .errtip{margin-top:10px;font-size:12px;color:#7e90b3;line-height:1.7}
+  .errcard button{margin-top:18px;padding:10px 26px;border-radius:11px;border:0;cursor:pointer;
+    font-family:inherit;font-size:13px;color:#fff;background:linear-gradient(135deg,#4f7cff,#7a5bff);
+    box-shadow:0 10px 26px rgba(79,124,255,.32);transition:filter .15s ease,transform .08s ease}
+  .errcard button:hover{filter:brightness(1.08)}
+  .errcard button:active{transform:translateY(1px)}
+  #embedtip{position:fixed;left:14px;bottom:14px;z-index:25;background:rgba(8,14,26,.82);
+    color:#a9bddf;padding:9px 13px;border-radius:10px;font-size:12px;
+    border:1px solid rgba(120,150,220,.20);backdrop-filter:blur(10px)}
+</style>
+</head>
+<body>
+<div id="stage"><video id="v" controls autoplay playsinline preload="auto"></video></div>
+<div class="scrim-top"></div>
+<div class="scrim-bot"></div>
+<div id="chrome">
+  <div class="brand"><span class="mark"></span>VIP Stream Resolver</div>
+  <div id="hud">正在准备…</div>
+</div>
+<div id="bar">
+  <button onclick="seekBy(-10)">&laquo; 10s</button>
+  <button onclick="seekBy(10)">10s &raquo;</button>
+  <button id="btnMode" onclick="toggleMode()">代理:关</button>
+  <button onclick="reload()">重载</button>
+  <button onclick="doFullscreen()">全屏</button>
+</div>
+<div id="err">
+  <div class="errcard">
+    <div class="erricon">!</div>
+    <div id="errmsg"></div>
+    <div class="errtip">直链约 1 小时失效，过期请点【重载】重新解析</div>
+    <button onclick="reload()">重新加载</button>
+  </div>
+</div>
+
+<script src="/hls.min.js"></script>
+<script src="/session.js"></script>
+<script>
+(function () {
+  var originalFetch = window.fetch;
+  window.fetch = function (input, init) {
+    try {
+      var url = new URL(typeof input === 'string' ? input : input.url, location.href);
+      if (url.origin === location.origin && url.pathname.indexOf('/api/') === 0) {
+        url.searchParams.set('session', window.VIP_SESSION || '');
+        input = typeof input === 'string' ? url.href : new Request(url.href, input);
+      }
+    } catch (e) {}
+    return originalFetch(input, init);
+  };
+  var originalOpen = XMLHttpRequest.prototype.open;
+  XMLHttpRequest.prototype.open = function (method, url) {
+    var args = Array.prototype.slice.call(arguments);
+    try {
+      var parsed = new URL(url, location.href);
+      if (parsed.origin === location.origin && parsed.pathname.indexOf('/api/') === 0) {
+        parsed.searchParams.set('session', window.VIP_SESSION || '');
+        args[1] = parsed.href;
+      }
+    } catch (e) {}
+    return originalOpen.apply(this, args);
+  };
+})();
+</script>
+<script>
+(function () {
+  var v = document.getElementById('v');
+  var hud = document.getElementById('hud');
+  var errBox = document.getElementById('err');
+  var errMsg = document.getElementById('errmsg');
+  var btnMode = document.getElementById('btnMode');
+  var hls = null;
+  var srcPage = '';
+  var directUrl = '';
+  var useProxy = false;  // 默认：清单走本地、分片浏览器直连 CDN（6 路并发最快）
+  var triedProxy = false;
+  var triedDirect = false;
+  var mountTimer = null;
+  var forceFresh = false;
+  var fallbackPage = '';
+  var retryCount = 0;
+  var MAX_RETRY = 2;
+  var lastProgress = 0;
+  var watchdog = null;
+
+  function setHud(t) { hud.textContent = t; }
+  function showErr(t) { errBox.style.display = 'flex'; errMsg.textContent = t; setHud(t); }
+  function hideErr() { errBox.style.display = 'none'; }
+  function doFullscreen() {
+    var el = v;
+    if (el.requestFullscreen) el.requestFullscreen();
+    else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+  }
+  function seekBy(d) { try { v.currentTime = Math.max(0, v.currentTime + d); } catch (e) {} }
+  function syncBtn() { btnMode.textContent = '代理:' + (useProxy ? '开' : '关'); btnMode.className = useProxy ? 'on' : ''; }
+  window.syncBtn = syncBtn;
+  window.setProxy = function (b) { useProxy = !!b; triedProxy = true; syncBtn(); mount(); };
+  function toggleMode() { useProxy = !useProxy; triedProxy = true; hideErr(); mount(); }
+  window.toggleMode = toggleMode;
+
+  function withSession(rawUrl) {
+    var parsed = new URL(rawUrl, location.href);
+    if (parsed.origin === location.origin && parsed.pathname.indexOf('/api/') === 0) {
+      parsed.searchParams.set('session', window.VIP_SESSION || '');
+    }
+    return parsed.href;
+  }
+  function apiUrl(path, u, extra) {
+    return path + '?session=' + encodeURIComponent(window.VIP_SESSION || '') +
+      '&u=' + encodeURIComponent(u) + (extra || '');
+  }
+  function proxied(u) { return apiUrl('/api/m3u8', u); }
+  function rawlist(u) { return apiUrl('/api/m3u8', u, '&raw=1'); }
+
+  function mount() {
+    if (!directUrl) return;
+    hideErr();
+    if (hls) { try { hls.destroy(); } catch (e) {} hls = null; }
+    try { v.removeAttribute('src'); v.load(); } catch (e) {}
+    // 两种都要过本地服务：清单要带 Referer 才能拿到
+    // 代理模式：分片也走本地（服务端有缓存+抢连接）
+    // 直连模式：清单走本地，分片用原始 CDN 地址由浏览器 6 路并发拉
+    var src = useProxy ? proxied(directUrl) : rawlist(directUrl);
+    setHud(useProxy ? '代理模式加载中…' : '直连加载中…');
+
+    if (window.Hls && Hls.isSupported()) {
+      // 走 hls.js
+    } else if (v.canPlayType('application/vnd.apple.mpegurl') === 'probably') {
+      v.src = src; v.play().catch(function () {}); setHud('native HLS'); return;
+    } else {
+      showErr('浏览器不支持 HLS，请用 Chrome / Edge 打开'); return;
+    }
+
+    hls = new Hls({
+      maxBufferLength: 45,
+      maxMaxBufferLength: 240,
+      backBufferLength: 120,
+      fragLoadingTimeOut: 12000,
+      manifestLoadingTimeOut: 30000,
+      manifestLoadingMaxRetry: 8,
+      fragLoadingMaxRetry: 14,
+      fragLoadingRetryDelay: 300,
+      startLevel: -1,
+      abrEwmaDefaultEstimate: 2500000
+    });
+    hls.loadSource(src);
+    hls.attachMedia(v);
+    lastProgress = Date.now();
+    if (watchdog) { clearInterval(watchdog); watchdog = null; }
+    watchdog = setInterval(function () {
+      if (v.videoWidth > 0) {
+        clearInterval(watchdog); watchdog = null;
+        return;
+      }
+      var idle = Date.now() - lastProgress;
+      var sec = Math.round(idle / 1000);
+      if (idle < 18000) {
+        setHud((useProxy ? '代理下载中 ' : '加载中 ') + Math.round(v.duration || 0) + 's · ' + sec + 's 无新数据');
+        return;
+      }
+      clearInterval(watchdog); watchdog = null;
+      if (!useProxy && !triedProxy) {
+        triedProxy = true; useProxy = true; syncBtn();
+        setHud('直连卡住，切本机代理…');
+        mount();
+        return;
+      }
+      if (fallbackPage) {
+        setHud('直链拉不动，切聚合站播放器…');
+        showPage(fallbackPage, document.title);
+      } else {
+        showErr('加载超时，请点【重载】换节点');
+      }
+    }, 2000);
+
+    // 让服务端先把整条清单抢下来缓存
+    fetch(apiUrl('/api/prefetch', directUrl), { cache: 'no-store' }).catch(function () {});
+
+    hls.on(Hls.Events.FRAG_LOADING, function () { lastProgress = Date.now(); });
+    hls.on(Hls.Events.FRAG_LOADED, function () { lastProgress = Date.now(); });
+    hls.on(Hls.Events.FRAG_BUFFERED, function () { lastProgress = Date.now(); });
+    hls.on(Hls.Events.LEVEL_LOADED, function () { lastProgress = Date.now(); });
+    hls.on(Hls.Events.MANIFEST_PARSED, function (e, d) {
+      var lv = (d && d.levels && d.levels.length) ? d.levels[0] : null;
+      setHud((useProxy ? '代理 ' : '直连 ') + (lv ? lv.width + 'x' + lv.height : '') + ' 已就绪');
+      v.play().catch(function () {});
+    });
+    hls.on(Hls.Events.LEVEL_LOADED, function (e, d) {
+      if (d && d.details && d.details.totalduration) {
+        setHud((useProxy ? '代理 ' : '直连 ') + Math.round(d.details.totalduration) + 's');
+      }
+    });
+    hls.on(Hls.Events.ERROR, function (e, d) {
+      if (!d || !d.fatal) return;
+      if (d.type === 'mediaError') {
+        setHud('解码错误，恢复中…');
+        try { hls.recoverMediaError(); } catch (x) {}
+        return;
+      }
+      // 还没出任何画面 = 这个 CDN 节点废了，重新解析换一枪
+      if (v.videoWidth === 0 && srcPage && retryCount < MAX_RETRY) {
+        retryCount++;
+        setHud('节点不给力，换线路重试 ' + retryCount + '/' + MAX_RETRY + '…');
+        setTimeout(function () { forceFresh = true; resolveSrc(); }, 600);
+        return;
+      }
+      if (v.videoWidth === 0 && !useProxy) {
+        useProxy = true; syncBtn();
+        setHud('切本机代理…');
+        setTimeout(mount, 300);
+        return;
+      }
+      if (fallbackPage) {
+        setHud('直链播不动，切聚合站内置播放器…');
+        showPage(fallbackPage, document.title);
+        return;
+      }
+      showErr('播放失败：' + (d.details || d.type));
+    });
+    window._hls = hls;
+  }
+
+  v.addEventListener('playing', function () {
+    if (watchdog) { clearInterval(watchdog); watchdog = null; }
+    if (mountTimer) { clearTimeout(mountTimer); mountTimer = null; }
+    errBox.style.display = 'none';
+    setHud((useProxy ? '代理播放 ' : '直连播放 ') + (v.videoWidth || 0) + 'x' + (v.videoHeight || 0) +
+           '  ' + fmt(v.currentTime) + ' / ' + fmt(v.duration));
+  });
+  v.addEventListener('timeupdate', function () {
+    if (v.videoWidth) setHud((useProxy ? '代理播放 ' : '直连播放 ') + v.videoWidth + 'x' + v.videoHeight +
+      '  ' + fmt(v.currentTime) + ' / ' + fmt(v.duration));
+  });
+  v.addEventListener('ended', function () { setHud('本集播放结束'); });
+  v.addEventListener('error', function () { setHud('video 错误：' + (v.error && v.error.code)); });
+
+  function fmt(s) {
+    s = Math.max(0, Math.floor(s || 0));
+    var m = Math.floor(s / 60), r = s % 60;
+    return m + ':' + (r < 10 ? '0' : '') + r;
+  }
+
+  function showPage(u, title) {
+    hideErr();
+    if (title) document.title = title + ' · VIP Stream Resolver';
+    try { v.pause(); } catch (e) {}
+    var parsed;
+    try { parsed = new URL(u); } catch (e) { showErr('解析页地址无效'); return; }
+    if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {
+      showErr('解析页协议无效'); return;
+    }
+    setHud('当前线路仅提供第三方解析页');
+    var tip = document.getElementById('embedtip');
+    if (!tip) {
+      tip = document.createElement('div');
+      tip.id = 'embedtip';
+      tip.style.cssText = 'position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:25;background:rgba(8,14,26,.96);' +
+        'color:#dce7ff;padding:24px;border-radius:16px;font-size:14px;border:1px solid #456;max-width:90vw;text-align:center';
+      var text = document.createElement('div');
+      text.textContent = '当前线路仅提供第三方解析页，可在外部标签页继续。';
+      var link = document.createElement('a');
+      link.textContent = '打开第三方解析页';
+      link.style.cssText = 'display:inline-block;margin-top:16px;padding:10px 20px;border-radius:9px;background:#5b8cff;color:white;text-decoration:none';
+      tip.appendChild(text); tip.appendChild(link);
+      document.body.appendChild(tip);
+    }
+    tip.querySelector('a').href = parsed.href;
+    tip.querySelector('a').target = '_blank';
+    tip.querySelector('a').rel = 'noopener noreferrer nofollow';
+    tip.style.display = 'block';
+  }
+
+  function reload() {
+    hideErr();
+    forceFresh = true;   // 重载 = 强制重新抢 CDN 节点
+    if (srcPage) resolveSrc();
+    else if (directUrl) mount();
+  }
+  window.reload = reload;
+
+  function resolveSrc() {
+    setHud('正在解析源页…');
+    var fresh = forceFresh ? '&fresh=1' : '';
+    forceFresh = false;
+    fetch('/api/resolve?session=' + encodeURIComponent(window.VIP_SESSION || '') +
+      '&src=' + encodeURIComponent(srcPage) + fresh, { cache: 'no-store' })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (d && d.ok && d.url) {
+          if (d.kind === 'page') {
+            // 降级线路只给了解析页：直接把它内嵌进来
+            showPage(d.url, d.title || '');
+            return;
+          }
+          directUrl = d.url;
+          // 优酷等源没有 CORS、或分片是 http，浏览器直连必然失败，强制走本机代理
+          if (d.cors === false || d.httpseg === true || d.wrapped === true) {
+            useProxy = true;
+          } else {
+            useProxy = false;
+          }
+          triedProxy = useProxy; syncBtn();
+          fallbackPage = d.fallback || '';
+          if (d.title) document.title = d.title + ' · VIP Stream Resolver';
+          mount();
+        } else {
+          showErr('解析失败：' + ((d && d.msg) || '全部线路超时'));
+        }
+      })
+      .catch(function (e) { showErr('解析失败：' + e); });
+  }
+
+  syncBtn();
+  var qs = new URLSearchParams(location.search);
+  directUrl = qs.get('u') || '';
+  srcPage = qs.get('src') || '';
+  if (directUrl) mount();
+  else if (srcPage) resolveSrc();
+  else setHud('等待播放地址…');
+})();
+</script>
+</body>
+</html>
