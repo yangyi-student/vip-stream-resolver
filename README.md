@@ -28,6 +28,9 @@
 
 它**不是**下载器，**不托管**任何视频，**不保存**账号信息。
 
+<p align="center"><img src="docs/screenshots/main-window-3.2.0.png" width="860" alt="VIP Stream Resolver 主界面"></p>
+
+
 ### 功能一览
 
 | 能力 | 说明 |
@@ -116,7 +119,7 @@ python vip_stream_resolver.py
 ### 测试与构建
 
 ```powershell
-python -m unittest discover -s tests -v      # 72 项离线测试，不访问外网
+python -m unittest discover -s tests -v      # 90 项离线测试，不访问外网
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements-build.txt
 .\.venv\Scripts\python.exe -m pip check
@@ -206,6 +209,9 @@ A small Windows desktop tool: paste a video-page link, hand it to a third-party 
 
 It is not a downloader, it hosts no video, and it stores no account data.
 
+<p align="center"><img src="docs/screenshots/main-window-3.2.0.png" width="860" alt="VIP Stream Resolver main window"></p>
+
+
 ### Features
 
 | Capability | Detail |
@@ -292,7 +298,7 @@ The schema lives in [`parsers.schema.json`](parsers.schema.json). `resolver.exam
 ### Test and build
 
 ```powershell
-python -m unittest discover -s tests -v      # 72 offline tests, no network access
+python -m unittest discover -s tests -v      # 90 offline tests, no network access
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements-build.txt
 .\.venv\Scripts\python.exe -m pip check
