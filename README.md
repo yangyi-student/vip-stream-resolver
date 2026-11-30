@@ -6,6 +6,8 @@ A Windows desktop application for resolving supported video-page links through c
 
 一个 Windows 桌面应用：将支持的视频播放页链接交给可配置的第三方解析端点，并通过本地浏览器播放器播放返回的 HLS 媒体。
 
+> 使用前请阅读[免责声明](#免责声明)与[安全策略](SECURITY.md)。
+
 ## 中文
 
 ### 功能与边界
@@ -115,6 +117,19 @@ tests/                  离线单元测试与显式在线集成测试
 - 贡献流程见 [CONTRIBUTING.md](CONTRIBUTING.md)，漏洞报告见 [SECURITY.md](SECURITY.md)。
 - 整理与审计记录见 [CHANGELOG.md](CHANGELOG.md) 和 [docs/OPEN_SOURCE_AUDIT.md](docs/OPEN_SOURCE_AUDIT.md)。
 
+### 免责声明
+
+> 下载、运行或分发本项目，即视为你已阅读并理解以下内容。
+
+- **工具性质**：本项目是客户端工具，把用户提供的播放页链接交给第三方解析端点，并在本机回环地址上播放第三方返回的媒体地址。它不提供、不托管、不缓存、不分发任何视频内容。
+- **无关联**：本项目与腾讯视频、优酷、爱奇艺、芒果 TV 等平台，以及 `parsers.json` 中列出的任何第三方服务，均无隶属、合作、授权或背书关系。平台名称、商标与内容归各自权利人所有。
+- **依赖第三方**：解析线路由第三方维护，其可用性、返回内容、日志记录与合规状况不受本项目控制。线路失效、返回异常内容或服务变更，不属于本项目的缺陷范围。
+- **不含破解组件**：仓库中不包含账号登录、会员凭据、付费绕过或 DRM 解密实现；程序能力完全取决于第三方端点返回的结果。
+- **使用责任**：请在所在地区法律、平台服务条款与版权要求允许的范围内使用；不得用于商业传播、二次分发受版权保护的内容或其他违法用途。因使用产生的后果由使用者自行承担。
+- **无担保**：软件按 MIT 许可证“现状”提供，不附带任何明示或默示担保，包括适销性、特定用途适用性与不侵权担保。
+- **责任限制**：在适用法律允许的最大范围内，作者与贡献者不对因使用或无法使用本项目而产生的任何直接、间接、附带或后果性损失承担责任。
+- **权利通知**：若权利人认为本项目或其文档存在不当之处，请通过仓库 Issue 或 Security 渠道联系，维护者核实后会及时处理。
+
 [Back to top / 返回顶部](#vip-stream-resolver)
 
 ## English
@@ -124,6 +139,8 @@ tests/                  离线单元测试与显式在线集成测试
 VIP Stream Resolver is a Windows desktop video-link resolver and local HLS player. It submits supported video-page URLs to configurable third-party endpoints, validates returned playlists and segments, and presents them in a browser-based player.
 
 It includes a Tk desktop workbench, configurable resolver tiers, a loopback-only HTTP server, a bundled hls.js player, explicit fallback-page links, and standard-library security checks. Video files, account login, platform membership systems, a downloader, and an auto-updater are outside the application's feature set.
+
+> Read the [Disclaimer](#disclaimer) and the [Security Policy](SECURITY.md) before use.
 
 ### Network behavior and privacy
 
@@ -203,3 +220,18 @@ The integration resolver is an explicit online test and is not part of the defau
 Original project code is released under the [MIT License](LICENSE), copyright **zhiye**. hls.js is third-party software under Apache-2.0; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and `licenses/`. External platform names, media, and services retain their respective ownership and terms.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md), [CHANGELOG.md](CHANGELOG.md), and [the open-source audit report](docs/OPEN_SOURCE_AUDIT.md).
+
+### Disclaimer
+
+> Downloading, running, or redistributing this project means you have read and understood the following.
+
+- **What this is.** A client-side tool that hands a user-supplied page URL to third-party resolver endpoints and plays the media address those endpoints return over a loopback address on your own machine. It does not provide, host, cache, or distribute any video content.
+- **No affiliation.** This project has no affiliation with, partnership with, authorization from, or endorsement by Tencent Video, Youku, iQIYI, Mango TV, any other platform, or any endpoint listed in `parsers.json`. Platform names, trademarks, and content belong to their respective owners.
+- **Third-party dependency.** Resolver endpoints are operated by third parties. Their availability, returned content, logging, and compliance are outside this project's control. A dead endpoint, unexpected response, or service change is not a defect in this project.
+- **No circumvention components.** The repository contains no account login, membership credentials, payment bypass, or DRM decryption implementation; the program's capability is limited to whatever a third-party endpoint returns.
+- **Your responsibility.** Use this project only where the law of your jurisdiction, platform terms of service, and copyright requirements allow it. Do not use it for commercial distribution, redistribution of copyrighted material, or any unlawful purpose. You bear the consequences of your own use.
+- **No warranty.** The software is provided "AS IS" under the MIT License, without warranties or conditions of any kind, express or implied, including merchantability, fitness for a particular purpose, and non-infringement.
+- **Limitation of liability.** To the maximum extent permitted by applicable law, the author and contributors are not liable for any direct, indirect, incidental, or consequential loss arising from the use of, or inability to use, this project.
+- **Rights notices.** If a rights holder believes this project or its documentation is inappropriate, contact the maintainer through the repository's Issue or Security channel; verified concerns will be addressed promptly.
+
+[Back to top / 返回顶部](#vip-stream-resolver)

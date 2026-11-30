@@ -52,6 +52,19 @@ class ReleaseResourceTests(unittest.TestCase):
             self.assertRegex(item["url"], schema["properties"]["parsers"]["items"]["properties"]["url"]["pattern"])
             self.assertIs(type(item["tier"]), int)
 
+    def test_readme_disclaimer_is_present_in_both_languages(self):
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        self.assertIn("### 免责声明", readme)
+        self.assertIn("### Disclaimer", readme)
+        # Each language must state scope, non-affiliation, warranty and liability limits.
+        for marker in ("工具性质", "无关联", "无担保", "责任限制", "权利通知"):
+            self.assertIn(marker, readme)
+        for marker in ("What this is", "No affiliation", "No warranty",
+                       "Limitation of liability", "Rights notices"):
+            self.assertIn(marker, readme)
+        self.assertLess(readme.index("### 免责声明"), readme.index("## English"))
+        self.assertGreater(readme.index("### Disclaimer"), readme.index("## English"))
+
     def test_build_dependency_hashes_are_present(self):
         text = (ROOT / "requirements-build.txt").read_text(encoding="utf-8")
         entries = [line for line in text.splitlines() if line and not line.startswith("#")]

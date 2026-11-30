@@ -83,8 +83,8 @@
 | 离线测试 | 69 项全部通过；连续 5 次完整运行均通过 |
 | `pip check` | 无损坏依赖 |
 | EXE | 12,378,730 字节，产品名 `VIP Stream Resolver`，版本 3.1.0，公司 `zhiye` |
-| EXE SHA-256 | `D6D709279FE3660596516D41180486236ACE005976FA5F218AB2703DE26F4F3A` |
-| ZIP SHA-256 | `3161EF5B0925A406AD2F3DE9357B8BE4024052F4CEF2B67212195DD217010BC5` |
+| EXE SHA-256 | `65EA5AACA0493FD88EF495E8F8AC3AA6D9E40D2FE78966CD68989634B05BD932` |
+| ZIP SHA-256 | `2289A4A52F7C73EC8AD3132DD007A04B939F73CC9CD516AE9C56EF8F7818D5B6` |
 | 签名状态 | `NotSigned`（未配置代码签名证书，发布页需如实标注） |
 | ZIP 内容 | 12 项：EXE、配置与 Schema、README、MIT 许可证、第三方声明、hls.js 及其许可证、Apache-2.0、用户指南、审计报告 |
 | 冒烟测试 | 仅监听 `127.0.0.1`；`player.html` 200；内嵌 `hls.min.js` 哈希与源码一致；无会话 403；错误令牌 403；跨源 403；有效会话返回 3.1.0 |

@@ -8,6 +8,7 @@ All notable changes to VIP Stream Resolver are documented here. Dates use ISO 86
 
 - English project identity, `vip-stream-resolver` executable, and zhiye attribution.
 - Bilingual Chinese and English README, user guide, contribution guide, security policy, and code of conduct.
+- Bilingual disclaimer covering tool scope, lack of platform affiliation, third-party dependency, user responsibility, warranty and liability limits, and rights-holder notices.
 - MIT License, hls.js Apache-2.0 license materials, artifact hash, and provenance record.
 - Strict `parsers.json` validation and JSON Schema.
 - Offline regression tests for network boundaries, local API authentication, caches, and configuration.
