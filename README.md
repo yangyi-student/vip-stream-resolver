@@ -115,11 +115,23 @@ app.ico                 程序图标（含 16–256 共 7 档，由生成脚本�
 app.png                 窗口与任务栏图标（256×256，内嵌进 exe）
 assets/icon-source.jpg  图标原始素材
 tools/make_icons.py     从原始素材重新生成 app.ico / app.png（需 Pillow）
+tools/publish.ps1       首次发布：单次建仓 + 单次推送，失败不重试
 build.ps1               离线验证、EXE 与发布 ZIP 构建
 docs/                   用户指南与安全审计报告
 licenses/               第三方许可证
 tests/                  离线单元测试与显式在线集成测试
 ```
+
+### 发布到 GitHub
+
+仓库首次发布使用单次推送脚本，避免重复建仓或反复推送触发账号风控：
+
+```powershell
+$env:GITHUB_TOKEN = 'github_pat_...'
+.\tools\publish.ps1
+```
+
+脚本行为固定：本地预检 → 解析账号 → 查询同名仓库（已存在即中止，不推送）→ 建仓 → 设置远端与 topics → **一条** `git push`，失败立即停止且不重试。令牌通过 `GIT_CONFIG_*` 环境变量传入，不写入 `.git/config`、不出现在命令行参数里。可先用 `.\tools\publish.ps1 -DryRun` 查看计划（不联网）。
 
 ### 开源与反馈
 
@@ -227,9 +239,21 @@ The integration resolver is an explicit online test and is not part of the defau
 | `hls.min.js` | Unmodified upstream hls.js 1.5.17 browser build |
 | `app.ico`, `app.png` | Application and window icons (16–256 sizes, 256×256 PNG) |
 | `assets/icon-source.jpg`, `tools/make_icons.py` | Icon source artwork and regeneration helper (needs Pillow) |
+| `tools/publish.ps1` | One-shot repository creation and a single push (no retry) |
 | `parsers.json`, `parsers.schema.json` | Resolver configuration and schema |
 | `build.ps1` | Offline validation, EXE, and release archive build |
 | `docs/`, `licenses/`, `tests/` | Guides, audit records, third-party licenses, and tests |
+
+### Publishing
+
+First publication uses a single-shot script so the repository is never created twice and the branch is never pushed repeatedly:
+
+```powershell
+$env:GITHUB_TOKEN = 'github_pat_...'
+.\tools\publish.ps1
+```
+
+The script performs local pre-flight, resolves the account, checks whether the repository already exists (an existing repository aborts before any push), creates the repository, configures the remote and topics, then runs exactly one `git push`. A failure stops immediately without retrying. The token travels through `GIT_CONFIG_*` environment variables, so it stays out of `.git/config` and out of the command line. Use `.\tools\publish.ps1 -DryRun` to print the plan without touching the network.
 
 ### License and community
 
