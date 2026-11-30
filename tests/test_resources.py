@@ -76,6 +76,24 @@ class ReleaseResourceTests(unittest.TestCase):
         self.assertTrue((ROOT / "tools" / "make_icons.py").is_file())
         self.assertIn("app.png", (ROOT / "build.ps1").read_text(encoding="utf-8"))
 
+    def test_readme_layout_is_presentable(self):
+        """The landing page must stay structured: logo, badges, diagram, details, anchors."""
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        self.assertIn('<img src="app.png"', readme)
+        self.assertIn("img.shields.io/badge/license-MIT", readme)
+        self.assertIn("```mermaid", readme)
+        self.assertIn("<details>", readme)
+        self.assertIn("> [!IMPORTANT]", readme)
+        for anchor in ("## 中文", "## English", "### 免责声明", "### Disclaimer",
+                       "### Contributors", "### 贡献者"):
+            self.assertIn(anchor, readme)
+        self.assertIn("@yangyi-student", readme)
+        self.assertIn("href=\"#vip-stream-resolver\"", readme)
+        # Table rows must stay aligned enough for GitHub to render them.
+        for line in readme.splitlines():
+            if line.startswith("|:"):
+                self.assertRegex(line, r"^\|(:?-+:?\|)+$")
+
     def test_readme_disclaimer_is_present_in_both_languages(self):
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
         self.assertIn("### 免责声明", readme)

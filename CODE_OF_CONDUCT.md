@@ -16,7 +16,7 @@ Unwelcome sexual attention, harassment, personal attacks, trolling, doxxing, and
 
 ## Enforcement
 
-Project maintainer **zhiye** may remove, edit, or reject contributions and other content that violate this Code of Conduct, and may temporarily or permanently restrict participation.
+Project maintainer **[@yangyi-student](https://github.com/yangyi-student)** may remove, edit, or reject contributions and other content that violate this Code of Conduct, and may temporarily or permanently restrict participation.
 
 Report conduct incidents through the repository's private Security Advisory contact flow, with title prefix `[Conduct]`. Include links, timestamps, and a factual description; redact personal information unrelated to the incident.
 

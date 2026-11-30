@@ -2,7 +2,7 @@
 
 - 项目：**VIP Stream Resolver**
 - 版本：**3.1.0**
-- 维护者：**zhiye**
+- 维护者：**[@yangyi-student](https://github.com/yangyi-student)**（代码署名 zhiye）
 - 审计日期：2026-11-30
 - 范围：原 `vip追剧软件_v2` 项目中的 Python、HTML、JSON、PowerShell、hls.js、图片、二进制及 Git 边界。
 - 状态：本地整理、修复和离线验收；GitHub 仓库关联与推送尚未执行。
@@ -80,7 +80,7 @@
 
 | 项 | 结果 |
 |---|---|
-| 离线测试 | 71 项全部通过（含图标资产校验） |
+| 离线测试 | 72 项全部通过（含图标资产与 README 结构校验） |
 | `pip check` | 无损坏依赖 |
 | EXE | 12,695,414 字节，产品名 `VIP Stream Resolver`，版本 3.1.0，公司 `zhiye` |
 | EXE SHA-256 | `A09337909B5BE3419F9ED95ADBEAAFD3AB5641968724872613393484917F9FBF` |

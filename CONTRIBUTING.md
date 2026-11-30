@@ -1,6 +1,6 @@
 # Contributing to VIP Stream Resolver
 
-维护者：zhiye。本项目使用中文和英文文档，代码标识符采用英文。
+维护者 **[@yangyi-student](https://github.com/yangyi-student)**，代码署名 zhiye。本项目使用中文和英文文档，代码标识符采用英文。
 
 ## 开发环境
 

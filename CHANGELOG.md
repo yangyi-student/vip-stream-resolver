@@ -15,6 +15,8 @@ All notable changes to VIP Stream Resolver are documented here. Dates use ISO 86
 
 ### Changed
 
+- Rewrote the README as a landing page: centred logo, status badges, quick links, Mermaid data-flow diagram, aligned tables, collapsible FAQ and per-language anchors.
+- Maintainer and contributor identity is now the `@yangyi-student` account; `zhiye` remains the author attribution. Added `.github/CODEOWNERS`.
 - Replaced the application icon with the supplied artwork; the window and taskbar icon now use the same 256×256 PNG, embedded in the executable.
 - Added `assets/icon-source.jpg` and `tools/make_icons.py` so the icon set (16–256) is reproducible.
 - Separated source files from generated binaries and archives; renamed source and screenshot paths.
