@@ -9,7 +9,7 @@ Set-Location $here
 
 $runtimeFiles = @(
     "vip_stream_resolver.py", "net_security.py", "player.html", "hls.min.js",
-    "parsers.json", "parsers.schema.json", "app.ico", "README.md", "LICENSE",
+    "parsers.json", "parsers.schema.json", "app.ico", "app.png", "README.md", "LICENSE",
     "THIRD_PARTY_NOTICES.md", "licenses\hls.js.LICENSE", "licenses\Apache-2.0.txt",
     "docs\USER_GUIDE.zh-CN.md", "docs\OPEN_SOURCE_AUDIT.md"
 )
@@ -77,6 +77,7 @@ VSVersionInfo(
             --add-data ((Join-Path $here "player.html") + ";.") `
             --add-data ((Join-Path $here "hls.min.js") + ";.") `
             --add-data ((Join-Path $here "parsers.json") + ";.") `
+            --add-data ((Join-Path $here "app.png") + ";.") `
             --distpath $dist --workpath (Join-Path $stage "work") --specpath $stage `
             (Join-Path $here "vip_stream_resolver.py")
     }
@@ -85,7 +86,7 @@ VSVersionInfo(
     Write-Host "== 4/7 Release archive contents ==" -ForegroundColor Cyan
     $copyFiles = @(
         "parsers.json", "parsers.schema.json", "README.md", "LICENSE",
-        "THIRD_PARTY_NOTICES.md", "player.html", "hls.min.js"
+        "THIRD_PARTY_NOTICES.md", "player.html", "hls.min.js", "app.ico", "app.png"
     )
     foreach ($relative in $copyFiles) { Copy-Item -LiteralPath (Join-Path $here $relative) -Destination $package -ErrorAction Stop }
     Copy-Item -LiteralPath (Join-Path $dist "vip-stream-resolver.exe") -Destination $package -ErrorAction Stop

@@ -15,6 +15,8 @@ All notable changes to VIP Stream Resolver are documented here. Dates use ISO 86
 
 ### Changed
 
+- Replaced the application icon with the supplied artwork; the window and taskbar icon now use the same 256×256 PNG, embedded in the executable.
+- Added `assets/icon-source.jpg` and `tools/make_icons.py` so the icon set (16–256) is reproducible.
 - Separated source files from generated binaries and archives; renamed source and screenshot paths.
 - Replaced default build-time online resolver checks with offline tests and an explicit integration-test command.
 - Restored HTTPS certificate-chain and hostname validation.

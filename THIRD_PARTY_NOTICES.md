@@ -27,4 +27,4 @@ PyInstaller is a build tool and is not original VIP Stream Resolver code. Its li
 
 ## Project assets
 
-`app.ico` and the application interface are original project assets maintained by zhiye and covered by the root MIT License. Screenshots are retained outside the source release until regenerated with the current UI and sanitized example data.
+`app.ico`, `app.png`, `assets/icon-source.jpg` and the application interface are project assets supplied by and maintained for zhiye, covered by the root MIT License. `tools/make_icons.py` regenerates the icon files from the source artwork. Screenshots are retained outside the source release until regenerated with the current UI and sanitized example data.

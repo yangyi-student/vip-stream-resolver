@@ -8,6 +8,7 @@ resolvers, then serves the resulting media through a loopback-only player.
 All third-party endpoints, request keys and decryption constants are public
 protocol configuration; they are not user credentials.
 """
+import base64
 import http.server
 import ipaddress
 import json
@@ -331,7 +332,6 @@ def _aes_decrypt_py(data, key, iv):
 
 
 def _aes_decrypt(enc):
-    import base64
     import binascii
     if not isinstance(enc, str) or not 16 <= len(enc) <= MAX_BYTES:
         raise ValueError("AES 响应字段无效")
@@ -914,8 +914,8 @@ def resource_dir():
 
 
 def read_res(name):
-    if name not in ("player.html", "hls.min.js"):
-        raise ValueError("未知播放器资源")
+    if name not in ("player.html", "hls.min.js", "app.png"):
+        raise ValueError("未知内置资源")
     with open(os.path.join(resource_dir(), name), "rb") as f:
         return f.read(1024 * 1024 + 1)
 
@@ -2510,12 +2510,29 @@ class VIPVideoApp(object):
             x = y = 60
         root.geometry("%dx%d+%d+%d" % (self.W, self.H, x, y))
         try:
-            icon = tkinter.PhotoImage(data=png_bytes(
-                self._icon_size(48), self._icon_size(48), self._icon_buf(48)))
-            root.iconphoto(True, icon)
-            self._icon = icon
+            icon = self._window_icon()
+            if icon is not None:
+                root.iconphoto(True, icon)
+                self._icon = icon
         except Exception:
             pass
+
+    def _window_icon(self):
+        """Use the bundled artwork for the window and taskbar icon.
+
+        Falls back to the drawn placeholder glyph when app.png is unavailable
+        (for example when running this file outside a prepared bundle).
+        """
+        try:
+            raw = read_res("app.png")
+            return tkinter.PhotoImage(data=base64.b64encode(raw).decode("ascii"))
+        except Exception:
+            pass
+        try:
+            n = self._icon_size(48)
+            return tkinter.PhotoImage(data=png_bytes(n, n, self._icon_buf(48)))
+        except Exception:
+            return None
 
     def _icon_size(self, n):
         return int(round(n * self.s))

@@ -80,13 +80,14 @@
 
 | 项 | 结果 |
 |---|---|
-| 离线测试 | 69 项全部通过；连续 5 次完整运行均通过 |
+| 离线测试 | 71 项全部通过（含图标资产校验） |
 | `pip check` | 无损坏依赖 |
-| EXE | 12,378,730 字节，产品名 `VIP Stream Resolver`，版本 3.1.0，公司 `zhiye` |
-| EXE SHA-256 | `65EA5AACA0493FD88EF495E8F8AC3AA6D9E40D2FE78966CD68989634B05BD932` |
-| ZIP SHA-256 | `2289A4A52F7C73EC8AD3132DD007A04B939F73CC9CD516AE9C56EF8F7818D5B6` |
+| EXE | 12,696,218 字节，产品名 `VIP Stream Resolver`，版本 3.1.0，公司 `zhiye` |
+| EXE SHA-256 | `0879657C00D5B547F7ADD3FBEB3F805B9CC64EBF141E254453609E3F55EB0742` |
+| ZIP SHA-256 | `790E29BA3A6A59BAEC1A4EE54372ACB19E76F153420823409DD991DB09A80477` |
+| 图标 | `app.ico` 16/24/32/48/64/128/256 七档；从 EXE 提取的 32×32 图标与 `app.ico` 对应帧像素差为 0 |
 | 签名状态 | `NotSigned`（未配置代码签名证书，发布页需如实标注） |
-| ZIP 内容 | 12 项：EXE、配置与 Schema、README、MIT 许可证、第三方声明、hls.js 及其许可证、Apache-2.0、用户指南、审计报告 |
+| ZIP 内容 | 14 项：EXE、配置与 Schema、README、MIT 许可证、第三方声明、hls.js 及其许可证、Apache-2.0、用户指南、审计报告、`app.ico`、`app.png` |
 | 冒烟测试 | 仅监听 `127.0.0.1`；`player.html` 200；内嵌 `hls.min.js` 哈希与源码一致；无会话 403；错误令牌 403；跨源 403；有效会话返回 3.1.0 |
 | 模块收集 | EXE 能正常启动并响应，说明 `net_security` 已随包收集 |
 

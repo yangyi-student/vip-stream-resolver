@@ -88,6 +88,14 @@ python -m venv .venv
 
 构建先执行离线检查，输出至 `dist/` 和 `release/`。EXE 与 ZIP 不进入 Git。哈希清单位于 `release/SHA256SUMS.txt`。
 
+更换图标时编辑 `assets/icon-source.jpg`，再执行：
+
+```powershell
+python tools/make_icons.py
+```
+
+脚本会重写 `app.ico`（16/24/32/48/64/128/256）与 `app.png`（256×256 圆角透明）；生成图标需要 Pillow，运行时不需要。
+
 ```powershell
 python tests/integration_resolve.py "https://v.qq.com/x/cover/[video-id].html"
 ```
@@ -103,6 +111,10 @@ player.html             本地播放器界面
 hls.min.js              上游 hls.js 1.5.17 浏览器构建
 parsers.json            第三方线路配置
 parsers.schema.json     配置结构规范
+app.ico                 程序图标（含 16–256 共 7 档，由生成脚本产出）
+app.png                 窗口与任务栏图标（256×256，内嵌进 exe）
+assets/icon-source.jpg  图标原始素材
+tools/make_icons.py     从原始素材重新生成 app.ico / app.png（需 Pillow）
 build.ps1               离线验证、EXE 与发布 ZIP 构建
 docs/                   用户指南与安全审计报告
 licenses/               第三方许可证
@@ -197,6 +209,8 @@ python -m venv .venv
 
 Builds run offline checks and write to `dist/` and `release/`. Generated binaries and archives are excluded from Git; `release/SHA256SUMS.txt` records their hashes.
 
+To change the icon, replace `assets/icon-source.jpg` and run `python tools/make_icons.py`. It rewrites `app.ico` (16/24/32/48/64/128/256) and `app.png` (256×256, rounded alpha). Pillow is needed only for that step.
+
 ```powershell
 python tests/integration_resolve.py "https://v.qq.com/x/cover/[video-id].html"
 ```
@@ -211,6 +225,8 @@ The integration resolver is an explicit online test and is not part of the defau
 | `net_security.py` | TLS, URL, redirect, request-origin, and response-size controls |
 | `player.html` | Local HLS player |
 | `hls.min.js` | Unmodified upstream hls.js 1.5.17 browser build |
+| `app.ico`, `app.png` | Application and window icons (16–256 sizes, 256×256 PNG) |
+| `assets/icon-source.jpg`, `tools/make_icons.py` | Icon source artwork and regeneration helper (needs Pillow) |
 | `parsers.json`, `parsers.schema.json` | Resolver configuration and schema |
 | `build.ps1` | Offline validation, EXE, and release archive build |
 | `docs/`, `licenses/`, `tests/` | Guides, audit records, third-party licenses, and tests |

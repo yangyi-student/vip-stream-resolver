@@ -5,6 +5,7 @@ import hashlib
 import json
 import pathlib
 import re
+import struct
 import unittest
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -51,6 +52,29 @@ class ReleaseResourceTests(unittest.TestCase):
             self.assertEqual(set(item), {"name", "url", "tier"})
             self.assertRegex(item["url"], schema["properties"]["parsers"]["items"]["properties"]["url"]["pattern"])
             self.assertIs(type(item["tier"]), int)
+
+    def test_icon_assets_are_complete_and_reproducible(self):
+        """Icon files must carry every Windows size without needing Pillow at test time."""
+        ico = (ROOT / "app.ico").read_bytes()
+        reserved, kind, count = struct.unpack_from("<HHH", ico, 0)
+        self.assertEqual((reserved, kind), (0, 1), "not an ICO directory")
+        self.assertGreaterEqual(count, 6)
+        sizes = set()
+        for index in range(count):
+            width, height = struct.unpack_from("<BB", ico, 6 + index * 16)
+            sizes.add((width or 256, height or 256))
+        self.assertTrue({(16, 16), (32, 32), (48, 48), (256, 256)} <= sizes, sizes)
+
+        png = (ROOT / "app.png").read_bytes()
+        self.assertEqual(png[:8], b"\x89PNG\r\n\x1a\n")
+        width, height = struct.unpack_from(">II", png, 16)
+        self.assertEqual((width, height), (256, 256))
+        self.assertEqual(png[24], 8, "expected 8-bit channels")
+        self.assertEqual(png[25], 6, "expected RGBA")
+
+        self.assertTrue((ROOT / "assets" / "icon-source.jpg").is_file())
+        self.assertTrue((ROOT / "tools" / "make_icons.py").is_file())
+        self.assertIn("app.png", (ROOT / "build.ps1").read_text(encoding="utf-8"))
 
     def test_readme_disclaimer_is_present_in_both_languages(self):
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
