@@ -79,7 +79,7 @@ class LocalPlayerHttpTests(unittest.TestCase):
         response, body = self.request(self.api_path())
         self.assertEqual(response.status, 200)
         self.assertEqual(json.loads(body), {
-            "ok": True, "app": "VIP Stream Resolver", "version": "3.1.0",
+            "ok": True, "app": "VIP Stream Resolver", "version": "3.2.0",
         })
         response, body = self.request("/api/ping")
         self.assert_json_error(response, body, message="invalid player session")

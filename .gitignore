@@ -15,6 +15,9 @@ venv/
 .vscode/
 .idea/
 
+# Local credentials (Bilibili 大会员 SESSDATA 等)
+bili.json
+
 # Build and release artifacts
 build/
 dist/

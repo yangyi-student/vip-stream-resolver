@@ -1,13 +1,14 @@
 # VIP Stream Resolver 使用指南
 
-版本：3.1.0 · 维护者：yangyi-student
+版本：3.2.0 · 维护者：yangyi-student
 
 ## 启动与播放
 
 1. 在包含 Tk 的 Python 3.11+ 环境运行 `python vip_stream_resolver.py`，或运行发布包中的 `vip-stream-resolver.exe`。
-2. 粘贴支持的视频页链接，例如 `https://v.qq.com/x/cover/[video-id].html`。
+2. 粘贴支持的视频页链接，例如 `https://v.qq.com/x/cover/[video-id].html`；B 站番剧链接也行，例如 `https://www.bilibili.com/bangumi/play/ep3854826`。
 3. 按 Enter 或点击主按钮。界面会显示平台识别、线路探测与播放器启动状态。
 4. 播放器在 Chrome 或 Edge 中打开。右上控件提供快退、快进、直连/代理切换、重载和全屏。
+5. 每次启动会先弹出**使用声明**：片源来自第三方聚合站，画面中的广告真假未知，因轻信广告造成的损失由使用者自行承担；点“确定”后进入主界面。
 
 ## 快捷键
 
@@ -39,6 +40,7 @@
 
 ```powershell
 python vip_stream_resolver.py --resolve "https://v.qq.com/x/cover/[video-id].html"
+python vip_stream_resolver.py --resolve "https://www.bilibili.com/bangumi/play/ep3854826"
 python vip_stream_resolver.py --selftest "https://v.qq.com/x/cover/[video-id].html"
 python vip_stream_resolver.py --play "https://v.qq.com/x/cover/[video-id].html"
 python vip_stream_resolver.py --serve 8765

@@ -15,7 +15,7 @@ class ReleaseResourceTests(unittest.TestCase):
     def test_project_identity_and_bilingual_readme(self):
         source = (ROOT / "vip_stream_resolver.py").read_text(encoding="utf-8")
         self.assertIn('APP_NAME = "VIP Stream Resolver"', source)
-        self.assertIn('APP_VERSION = "3.1.0"', source)
+        self.assertIn('APP_VERSION = "3.2.0"', source)
         self.assertIn('AUTHOR = "yangyi-student"', source)
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
         for heading in ("## 中文", "## English"):

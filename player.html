@@ -142,6 +142,12 @@
   var MAX_RETRY = 2;
   var lastProgress = 0;
   var watchdog = null;
+  var mp4Segs = [];
+  var mp4Index = 0;
+  var mp4Referer = '';
+  var mp4Direct = false;   // 源站允许跨域直连时，先直连（浏览器多连接 + 自身缓存更快）
+  var mp4ViaProxy = false; // 直连失败后置 true，改走 /api/mp4
+  var mp4Timer = null;
 
   function setHud(t) { hud.textContent = t; }
   function showErr(t) { errBox.style.display = 'flex'; errMsg.textContent = t; setHud(t); }
@@ -172,8 +178,40 @@
   function proxied(u) { return apiUrl('/api/m3u8', u); }
   function rawlist(u) { return apiUrl('/api/m3u8', u, '&raw=1'); }
 
+  // ---- B站官方 durl / 直链 mp4：流式反代（Range 透传），多段自动接续 ----
+  function mp4Src(u) {
+    return '/api/mp4?session=' + encodeURIComponent(window.VIP_SESSION || '') +
+      '&u=' + encodeURIComponent(u) + '&r=' + encodeURIComponent(mp4Referer);
+  }
+  function playMp4() {
+    hideErr();
+    if (hls) { try { hls.destroy(); } catch (e) {} hls = null; }
+    if (!mp4Segs.length) { showErr('没有可播的 MP4 地址'); return; }
+    var u = mp4Segs[mp4Index];
+    var direct = mp4Direct && !mp4ViaProxy;
+    try { v.referrerPolicy = 'no-referrer'; } catch (e) {}
+    setHud((direct ? '直连原片 ' : '本地代理 ') + (mp4Index + 1) + '/' + mp4Segs.length + ' 段…');
+    v.src = direct ? u : mp4Src(u);
+    v.play().catch(function (err) {
+      // 浏览器拦自动播放不是网络问题，不能因此判直连失败
+      if (err && err.name === 'NotAllowedError') setHud('直连已就绪，点一下画面播放');
+    });
+    if (mp4Timer) { clearTimeout(mp4Timer); mp4Timer = null; }
+    if (direct) {
+      // 6 秒还没拿到可播放数据（readyState<2）才算这条 CDN 不给直连
+      mp4Timer = setTimeout(function () {
+        if (v.readyState < 2) {
+          mp4ViaProxy = true;
+          setHud('直连无响应，切本地代理…');
+          playMp4();
+        }
+      }, 6000);
+    }
+  }
+
   function mount() {
     if (!directUrl) return;
+    if (mp4Segs.length) { playMp4(); return; }
     hideErr();
     if (hls) { try { hls.destroy(); } catch (e) {} hls = null; }
     try { v.removeAttribute('src'); v.load(); } catch (e) {}
@@ -280,19 +318,49 @@
     window._hls = hls;
   }
 
+  v.addEventListener('canplay', function () {
+    if (mp4Timer) { clearTimeout(mp4Timer); mp4Timer = null; }
+    if (mp4Segs.length && !mp4ViaProxy) setHud('直连原片就绪');
+  });
+  v.addEventListener('click', function () {
+    // 自动播放被拦时，用户点一下画面就开播（同时这也是一次手势授权）
+    if (v.paused) v.play().catch(function () {});
+  });
+
   v.addEventListener('playing', function () {
     if (watchdog) { clearInterval(watchdog); watchdog = null; }
+    if (mp4Timer) { clearTimeout(mp4Timer); mp4Timer = null; }
     if (mountTimer) { clearTimeout(mountTimer); mountTimer = null; }
     errBox.style.display = 'none';
-    setHud((useProxy ? '代理播放 ' : '直连播放 ') + (v.videoWidth || 0) + 'x' + (v.videoHeight || 0) +
+    setHud((mp4Segs.length ? (mp4ViaProxy ? '代理播放 ' : '直连播放 ') :
+           (useProxy ? '代理播放 ' : '直连播放 ')) +
+           (v.videoWidth || 0) + 'x' + (v.videoHeight || 0) +
            '  ' + fmt(v.currentTime) + ' / ' + fmt(v.duration));
   });
   v.addEventListener('timeupdate', function () {
-    if (v.videoWidth) setHud((useProxy ? '代理播放 ' : '直连播放 ') + v.videoWidth + 'x' + v.videoHeight +
+    if (v.videoWidth) setHud((mp4Segs.length ? (mp4ViaProxy ? '代理播放 ' : '直连播放 ') :
+      (useProxy ? '代理播放 ' : '直连播放 ')) + v.videoWidth + 'x' + v.videoHeight +
       '  ' + fmt(v.currentTime) + ' / ' + fmt(v.duration));
   });
-  v.addEventListener('ended', function () { setHud('本集播放结束'); });
-  v.addEventListener('error', function () { setHud('video 错误：' + (v.error && v.error.code)); });
+  v.addEventListener('ended', function () {
+    if (mp4Segs.length && mp4Index < mp4Segs.length - 1) {
+      mp4Index++;
+      setHud('接续第 ' + (mp4Index + 1) + '/' + mp4Segs.length + ' 段');
+      playMp4();
+      return;
+    }
+    setHud('本集播放结束');
+  });
+  v.addEventListener('error', function () {
+    // 直连被 CDN 拒（403/CORS/超时）时自动切本地代理，只切一次
+    if (mp4Segs.length && mp4Direct && !mp4ViaProxy) {
+      mp4ViaProxy = true;
+      setHud('直连失败，切本地代理…');
+      playMp4();
+      return;
+    }
+    setHud('video 错误：' + (v.error && v.error.code));
+  });
 
   function fmt(s) {
     s = Math.max(0, Math.floor(s || 0));
@@ -352,6 +420,19 @@
             showPage(d.url, d.title || '');
             return;
           }
+          if (d.kind === 'mp4') {
+            // B站官方 durl / 聚合站原始 mp4：分段队列，播完一段自动接下一段
+            mp4Segs = (d.segments && d.segments.length) ? d.segments : [d.url];
+            mp4Index = 0;
+            mp4Referer = d.referer || '';
+            mp4Direct = !!d.direct;
+            mp4ViaProxy = false;
+            directUrl = mp4Segs[0];
+            fallbackPage = '';
+            if (d.title) document.title = d.title + ' · VIP Stream Resolver';
+            playMp4();
+            return;
+          }
           directUrl = d.url;
           // 优酷等源没有 CORS、或分片是 http，浏览器直连必然失败，强制走本机代理
           if (d.cors === false || d.httpseg === true || d.wrapped === true) {
@@ -374,7 +455,11 @@
   var qs = new URLSearchParams(location.search);
   directUrl = qs.get('u') || '';
   srcPage = qs.get('src') || '';
-  if (directUrl) mount();
+  if (directUrl && /\.mp4(\?|$)/i.test(directUrl)) {
+    mp4Segs = [directUrl]; mp4Index = 0; mp4Referer = 'https://www.bilibili.com/';
+    mp4Direct = false; mp4ViaProxy = false;   // 手传直链默认走代理，避免 Referer 403
+    playMp4();
+  } else if (directUrl) mount();
   else if (srcPage) resolveSrc();
   else setHud('等待播放地址…');
 })();

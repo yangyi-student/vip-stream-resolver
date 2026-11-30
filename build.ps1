@@ -1,6 +1,6 @@
 # Copyright (c) 2026 yangyi-student
 # SPDX-License-Identifier: MIT
-# Build VIP Stream Resolver 3.1.0 with Python 3.11+ on 64-bit Windows.
+# Build VIP Stream Resolver 3.2.0 with Python 3.11+ on 64-bit Windows.
 [CmdletBinding()]
 param([string]$Python = "python")
 $ErrorActionPreference = "Stop"
@@ -8,10 +8,10 @@ $here = $PSScriptRoot
 Set-Location $here
 
 $runtimeFiles = @(
-    "vip_stream_resolver.py", "net_security.py", "player.html", "hls.min.js",
+    "vip_stream_resolver.py", "bilibili_api.py", "net_security.py", "player.html", "hls.min.js",
     "parsers.json", "parsers.schema.json", "app.ico", "app.png", "README.md", "LICENSE",
     "THIRD_PARTY_NOTICES.md", "licenses\hls.js.LICENSE", "licenses\Apache-2.0.txt",
-    "docs\USER_GUIDE.zh-CN.md", "docs\OPEN_SOURCE_AUDIT.md"
+    "docs\USER_GUIDE.zh-CN.md", "docs\BILIBILI.md", "docs\OPEN_SOURCE_AUDIT.md"
 )
 foreach ($relative in $runtimeFiles) {
     $path = Join-Path $here $relative
@@ -58,12 +58,12 @@ VSVersionInfo(
   kids=[StringFileInfo([StringTable('080404b0', [
     StringStruct('CompanyName', 'yangyi-student'),
     StringStruct('FileDescription', 'VIP Stream Resolver'),
-    StringStruct('FileVersion', '3.1.0'),
+    StringStruct('FileVersion', '3.2.0'),
     StringStruct('InternalName', 'vip-stream-resolver'),
     StringStruct('LegalCopyright', 'Copyright (c) 2026 yangyi-student'),
     StringStruct('OriginalFilename', 'vip-stream-resolver.exe'),
     StringStruct('ProductName', 'VIP Stream Resolver'),
-    StringStruct('ProductVersion', '3.1.0')])]),
+    StringStruct('ProductVersion', '3.2.0')])]),
     VarFileInfo([VarStruct('Translation', [2052, 1200])])]
 )
 '@
@@ -90,14 +90,14 @@ VSVersionInfo(
     )
     foreach ($relative in $copyFiles) { Copy-Item -LiteralPath (Join-Path $here $relative) -Destination $package -ErrorAction Stop }
     Copy-Item -LiteralPath (Join-Path $dist "vip-stream-resolver.exe") -Destination $package -ErrorAction Stop
-    foreach ($relative in @("docs\USER_GUIDE.zh-CN.md", "docs\OPEN_SOURCE_AUDIT.md", "licenses\hls.js.LICENSE", "licenses\Apache-2.0.txt")) {
+    foreach ($relative in @("docs\USER_GUIDE.zh-CN.md", "docs\BILIBILI.md", "docs\OPEN_SOURCE_AUDIT.md", "licenses\hls.js.LICENSE", "licenses\Apache-2.0.txt")) {
         $destination = Join-Path $package $relative
         New-Item -ItemType Directory -Path (Split-Path -Parent $destination) -Force | Out-Null
         Copy-Item -LiteralPath (Join-Path $here $relative) -Destination $destination -ErrorAction Stop
     }
 
     Write-Host "== 5/7 ZIP ==" -ForegroundColor Cyan
-    $zip = Join-Path $release "vip-stream-resolver-v3.1.0-windows-x64.zip"
+    $zip = Join-Path $release "vip-stream-resolver-v3.2.0-windows-x64.zip"
     Compress-Archive -Path (Join-Path $package "*") -DestinationPath $zip -CompressionLevel Optimal -Force
 
     Write-Host "== 6/7 SHA-256 ==" -ForegroundColor Cyan

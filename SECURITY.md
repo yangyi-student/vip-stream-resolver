@@ -2,7 +2,7 @@
 
 ## Supported version
 
-The `main` branch and version **3.1.0** are the maintenance baseline, maintained by **[@yangyi-student](https://github.com/yangyi-student)**.
+The `main` branch and version **3.2.0** are the maintenance baseline, maintained by **[@yangyi-student](https://github.com/yangyi-student)**.
 
 ## Reporting a vulnerability
 

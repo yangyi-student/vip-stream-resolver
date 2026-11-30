@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 # Copyright (c) 2026 yangyi-student
 # SPDX-License-Identifier: MIT
-"""VIP Stream Resolver 3.1.0 — desktop video-link resolver and local HLS player.
+"""VIP Stream Resolver 3.2.0 — desktop video-link resolver and local HLS player.
 
 The application sends user-supplied video page URLs to configured third-party
 resolvers, then serves the resulting media through a loopback-only player.
@@ -30,8 +30,14 @@ from net_security import (
     validate_remote_url,
 )
 
+# B 站原生引擎（官方 playurl + 聚合兜底）。缺失时主程序的其它平台照常工作。
+try:
+    import bilibili_api as bili
+except Exception:  # pragma: no cover - 打包缺失/损坏时降级
+    bili = None
+
 APP_NAME = "VIP Stream Resolver"
-APP_VERSION = "3.1.0"
+APP_VERSION = "3.2.0"
 AUTHOR = "yangyi-student"
 APP_TITLE = APP_NAME + " · by " + AUTHOR
 CONFIG_SCHEMA = "https://raw.githubusercontent.com/yangyi-student/vip-stream-resolver/main/parsers.schema.json"
@@ -610,11 +616,39 @@ def check_line(line, target):
     return True, "OK"
 
 
+def _resolve_bili(target, log=None):
+    """
+    B 站专用通道：官方 playurl 直取（有大会员 Cookie 就是整集 1080P/4K），
+    拿不到整集时自动走聚合站同名同集的 m3u8，效果对齐腾讯/爱奇艺。
+    """
+    diag = []
+    if bili is None:
+        return None, None, ["[bili] 引擎未加载（bilibili_api.py 缺失）"]
+    try:
+        r = bili.resolve(target)
+    except Exception as e:  # noqa: BLE001
+        return None, None, ["[bili] 引擎异常: %s" % type(e).__name__]
+    for d in r.get("diag") or []:
+        line = "[bili] " + str(d)
+        diag.append(line)
+        if log:
+            log(line)
+    if not r.get("ok") or not r.get("play_url"):
+        diag.append("[bili] 未取到可播地址")
+        return None, None, diag
+    name = {"aggregate": "B站聚合", "original": "B站原片"}.get(r.get("mode") or "", "B站直取")
+    return {"name": name, "url": "", "tier": -1}, r["play_url"], diag
+
+
 def resolve(target, parsers=None, log=None, rounds=3):
     """
     按 tier 逐层并发探测，返回 (line, url, 诊断列表) 或 (None, None, 诊断列表)
     rounds 控制 789 并发抢跑的轮数
     """
+    # B 站走自己的通道：789 直解会把番剧链接解成完全不相干的视频，必须绕开
+    if bili is not None and bili.is_bili_url(target):
+        return _resolve_bili(target, log)
+
     diag = []
     best_info = None
 
@@ -1254,6 +1288,8 @@ class PlayerHandler(http.server.BaseHTTPRequestHandler):
             return self._api_m3u8(arg("u"), arg("r"), arg("raw") == "1")
         if path == "/api/seg":
             return self._api_seg(arg("u"), arg("r"))
+        if path == "/api/mp4":
+            return self._api_mp4(arg("u"), arg("r"))
         if path == "/api/prefetch":
             return self._api_prefetch(arg("u"), arg("r"))
         return self._json({"ok": False, "msg": "not found"}, 404)
@@ -1266,6 +1302,10 @@ class PlayerHandler(http.server.BaseHTTPRequestHandler):
         except SecurityError:
             return self._json({"ok": False, "msg": "请输入完整的公网 HTTP/HTTPS 视频页链接"}, 400)
         fresh = (urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query).get("fresh") or ["0"])[0] == "1"
+
+        # B 站：番剧需要 ep/cid + 会员 Cookie，789 直解会返回不相干内容，直接走原生引擎
+        if bili is not None and bili.is_bili_url(target):
+            return self._api_resolve_bili(target)
 
         url = ""
         line = None
@@ -1309,7 +1349,120 @@ class PlayerHandler(http.server.BaseHTTPRequestHandler):
             "fallback": JX_REFERER + urllib.parse.quote(target, safe=""),
         })
 
+    # ---------- B 站：官方直取 / 聚合兜底 ----------
+    def _api_resolve_bili(self, target):
+        try:
+            r = bili.resolve(target)
+        except Exception as e:  # noqa: BLE001
+            return self._json({"ok": False, "msg": "B站解析异常: " + type(e).__name__,
+                               "diag": []})
+        diag = ["[bili] " + str(d) for d in (r.get("diag") or [])][-10:]
+        if not r.get("ok") or not r.get("play_url"):
+            return self._json({"ok": False, "msg": "B站未取到可播地址", "diag": diag})
+
+        referer = (r.get("headers") or {}).get("Referer") or "https://www.bilibili.com/"
+        title = r.get("title") or ""
+        mode = r.get("mode") or ""
+        line_name = {"aggregate": "B站聚合", "original": "B站原片"}.get(mode, "B站直取")
+
+        # 聚合兜底给的是标准 m3u8：沿用原有 HLS 管线（hls.js + 本地反代）
+        if mode == "aggregate" or is_playlist_url(r.get("play_url") or ""):
+            # 不再额外拉一次清单做探测（manifest_meta 要多花 1~2 秒）；
+            # B站这条链路的 m3u8 都允许直连分片，按最宽松的默认值下发，播放器出问题会自动切代理
+            meta = {"cors": True, "httpseg": False, "wrapped": False}
+            return self._json({
+                "ok": True, "kind": "m3u8", "line": line_name,
+                "url": r["play_url"], "title": title, "diag": diag,
+                "cors": meta.get("cors", True), "httpseg": meta.get("httpseg", False),
+                "wrapped": meta.get("wrapped", False),
+                "referer": referer, "fallback": "",
+                "preview": bool(r.get("is_preview")), "quality": r.get("quality") or "",
+            })
+
+        # 官方 durl：mp4 分段，播放器逐段接续（多段时由前端排队）
+        segs = [s.get("url") for s in (r.get("segments") or []) if s.get("url")]
+        if not segs:
+            segs = [r["play_url"]]
+        return self._json({
+            "ok": True, "kind": "mp4", "line": line_name,
+            "url": segs[0], "segments": segs, "title": title, "diag": diag,
+            "referer": referer, "preview": bool(r.get("is_preview")),
+            "quality": r.get("quality") or "", "fallback": "",
+            # 聚合站的原始 mp4 实测可直接跨域播放：前端先直连，失败再切本地代理
+            "direct": bool(r.get("direct_capable")),
+        })
+
+    # ---------- mp4 流式反代（B站 durl / 官方直链，带 Range 透传）----------
+    MP4_CHUNK = 65536
+
+    def _api_mp4(self, u, r):
+        target = _clean_arg(u)
+        try:
+            validate_remote_url(target)
+        except SecurityError:
+            return self._json({"ok": False, "msg": "mp4 URL rejected"}, 400)
+        referer = _clean_arg(r) or "https://www.bilibili.com/"
+        rng = self.headers.get("Range")
+        try:
+            resp = proxy_open(target, referer=referer, timeout=30, range_hdr=rng)
+        except Exception as e:  # noqa: BLE001
+            return self._send(504, "text/plain; charset=utf-8",
+                              ("upstream: %s" % type(e).__name__).encode("utf-8", "ignore"))
+
+        status = int(getattr(resp, "status", 200) or 200)
+        if status not in (200, 206):
+            status = 200
+        try:
+            self.send_response(status)
+            self.send_header("Content-Type", "video/mp4")
+            self.send_header("Accept-Ranges", "bytes")
+            # 允许浏览器自己缓存已看片段：拖动/重播不用回源，也不再走本地代理
+            self.send_header("Cache-Control", "private, max-age=300")
+            self.send_header("X-Content-Type-Options", "nosniff")
+            for h in ("Content-Range", "Content-Length"):
+                v = resp.headers.get(h)
+                if v:
+                    self.send_header(h, v)
+            self.end_headers()
+            if self.command == "HEAD":
+                return None
+            while True:
+                chunk = resp.read(self.MP4_CHUNK)
+                if not chunk:
+                    break
+                self.wfile.write(chunk)
+        except (BrokenPipeError, ConnectionResetError, OSError):
+            return None
+        finally:
+            try:
+                resp.close()
+            except Exception:  # noqa: BLE001
+                pass
+        return None
+
     # ---------- m3u8 反代 + 重写 ----------
+    def _rewrite_manifest(self, text, base, referer, rawmode=False):
+        """把清单里的相对地址补成绝对，再改成 /api/seg 反代（rawmode 则保留 CDN 直链）。"""
+        out = []
+        for ln in text.splitlines():
+            s = ln.strip()
+            if not s:
+                continue
+            if s.startswith("#"):
+                if rawmode:
+                    out.append(s)
+                else:
+                    out.append(rewrite_tag(s, base, referer))
+            else:
+                absu = _abs_url(base, s)
+                if rawmode:
+                    # 保持原始 CDN 地址：浏览器 6 路并发直连，比本地代理快得多
+                    out.append(absu)
+                else:
+                    out.append("/api/seg?u=" + urllib.parse.quote(absu, safe="") +
+                               "&r=" + urllib.parse.quote(referer, safe=""))
+        return ("\n".join(out) + "\n").encode("utf-8")
+
     def _api_m3u8(self, u, r, rawmode=False):
         target = _clean_arg(u)
         try:
@@ -1324,27 +1477,8 @@ class PlayerHandler(http.server.BaseHTTPRequestHandler):
             return self._send(502, "text/plain; charset=utf-8",
                               b"not a m3u8")
         referer = ref or _clean_arg(r) or "https://api-api.789jiexi.net/"
-
-        out = []
-        for ln in text.splitlines():
-            s = ln.strip()
-            if not s:
-                continue
-            if s.startswith("#"):
-                if rawmode:
-                    out.append(s)
-                else:
-                    out.append(rewrite_tag(s, target, referer))
-            else:
-                absu = _abs_url(target, s)
-                if rawmode:
-                    # 保持原始 CDN 地址：浏览器 6 路并发直连，比本地代理快得多
-                    out.append(absu)
-                else:
-                    out.append("/api/seg?u=" + urllib.parse.quote(absu, safe="") +
-                               "&r=" + urllib.parse.quote(referer, safe=""))
-        body = ("\n".join(out) + "\n").encode("utf-8")
-        return self._send(200, "application/vnd.apple.mpegurl", body)
+        return self._send(200, "application/vnd.apple.mpegurl",
+                          self._rewrite_manifest(text, target, referer, rawmode))
 
     # ---------- 分片/密钥反代（本地缓存 + 抢连接 + Range 本地切片） ----------
     def _api_seg(self, u, r):
@@ -1363,8 +1497,18 @@ class PlayerHandler(http.server.BaseHTTPRequestHandler):
                 return self._send(504, "text/plain; charset=utf-8",
                                   ("upstream: %s" % type(e).__name__).encode("utf-8", "ignore"))
 
+        # 子清单也走这个端点（母清单里的变体行已被改写成 /api/seg?u=...）。
+        # 内容若还是 m3u8，必须再改写一次：子清单里的分片常是相对路径，
+        # 原样返回会让 hls.js 拿相对地址去本地端口找片，必然 404。
+        if body and body.lstrip()[:7] == b"#EXTM3U":
+            text = body.decode("utf-8", "ignore")
+            return self._send(200, "application/vnd.apple.mpegurl",
+                              self._rewrite_manifest(text, target, referer or target))
+
         ctype = "video/MP2T"
-        if target.split("?")[0].endswith(".m4s"):
+        if target.split("?")[0].endswith(".mp4"):
+            ctype = "video/mp4"
+        elif target.split("?")[0].endswith(".m4s"):
             ctype = "video/iso.segment"
         elif ".key" in target:
             ctype = "application/octet-stream"
@@ -2377,9 +2521,25 @@ PLATFORMS = (
     ("爱奇艺", "https://www.iqiyi.com", "#00BE06", "iqy"),
     ("腾讯视频", "https://v.qq.com", "#FF7A1A", "tx"),
     ("优酷视频", "https://www.youku.com/", "#2BA6FF", "yk"),
+    ("哔哩哔哩", "https://www.bilibili.com", "#FB7299", "bili"),
 )
 
-STAGE_NAMES = ("校验链接", "789 直解抢跑", "线路池探测", "打开播放器")
+STAGE_NAMES = ("校验链接", "直解引擎抢跑", "线路池探测", "打开播放器")
+
+DISCLAIMER_TITLE = "使用声明"
+
+DISCLAIMER_TEXT = (
+    "本软件只做「链接解析 + 本地播放」：所有片源均来自第三方聚合站"
+    "（macCMS 采集接口），本软件不存储、不转码、不托管任何视频文件，"
+    "也不对片源内容作任何背书。\n\n"
+    "聚合站片源里出现的所有广告——贴片、中插、悬浮、水印、二维码、推广链接等——"
+    "全部由第三方插入。本软件无法核实其真实性、合法性与安全性，"
+    "画面中广告的真假未知，请你自行辨别：不要扫码、不要转账、"
+    "不要填写任何个人信息、不要安装其推荐的应用。\n\n"
+    "因轻信视频中广告而造成的任何财产损失、信息泄露或其他后果，"
+    "由你自行承担，与原作者及本软件无关。\n\n"
+    "继续使用即视为你已阅读、理解并接受上述声明。"
+)
 
 
 def _dpi_aware():
@@ -2479,6 +2639,21 @@ class VIPVideoApp(object):
             _dark_frame(self.root)
         except Exception:
             pass
+        self.root.after(240, self._show_disclaimer)
+
+    def _show_disclaimer(self):
+        """启动声明：片源来自第三方聚合站，画面广告真假未知，损失自负。"""
+        try:
+            messagebox.showinfo(
+                DISCLAIMER_TITLE,
+                DISCLAIMER_TEXT,
+                parent=self.root,
+            )
+        except Exception:
+            try:
+                self._log("使用声明：第三方聚合站片源，画面广告真假未知，请自行辨别", "dim")
+            except Exception:
+                pass
 
     # ---------------------------------------------------------------- 尺度/窗口
     def _setup_window(self):
@@ -2771,8 +2946,8 @@ class VIPVideoApp(object):
 
         # 快捷平台
         for i, (name, url, color, key) in enumerate(PLATFORMS):
-            bx = 52 + i * 114
-            b = Button(self, bx, 234, 106, 34, name, "chip", onClick=(lambda u=url: self._open_site(u)),
+            bx = 52 + i * 86
+            b = Button(self, bx, 234, 78, 34, name, "chip", onClick=(lambda u=url: self._open_site(u)),
                        dot=color)
             self._add_hit(b)
 
@@ -3375,9 +3550,11 @@ class VIPVideoApp(object):
         self._progress = 0.96
         self._draw_progress()
         is_playlist = is_playlist_url(url)
+        is_mp4 = bool(re.search(r"\.mp4(\?|$)", url, re.I))
         opened = False
         try:
-            if is_playlist:
+            if is_playlist or is_mp4:
+                # B站官方给的是 mp4（durl），必须走本地播放器注入 Referer，直接丢浏览器会被 403
                 local = open_in_player(src=target, m3u8=url)
                 self._log("本地播放器已启动 http://127.0.0.1:%d/" % PLAYER_PORT, "sys")
             else:
@@ -3540,6 +3717,11 @@ def main():
     except Exception:
         pass
     save_default_config()
+    if bili is not None:
+        try:
+            bili.save_opts_template()
+        except Exception:  # noqa: BLE001
+            pass
     if len(sys.argv) >= 3 and sys.argv[1] == "--selftest":
         sys.exit(selftest(sys.argv[2]))
     if len(sys.argv) >= 3 and sys.argv[1] == "--resolve":

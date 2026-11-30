@@ -7,8 +7,8 @@
 <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-3DA639?style=flat-square" alt="License"></a>
 <a href="https://www.python.org/"><img src="https://img.shields.io/badge/python-3.11%2B-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python"></a>
 <a href="#快速开始"><img src="https://img.shields.io/badge/platform-Windows%2010%20%2F%2011-0078D4?style=flat-square&logo=windows&logoColor=white" alt="Platform"></a>
-<a href="#测试与构建"><img src="https://img.shields.io/badge/tests-72%20passed-3DA639?style=flat-square" alt="Tests"></a>
-<a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-3.1.0-5B8CFF?style=flat-square" alt="Version"></a>
+<a href="#测试与构建"><img src="https://img.shields.io/badge/tests-90%20passed-3DA639?style=flat-square" alt="Tests"></a>
+<a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-3.2.0-5B8CFF?style=flat-square" alt="Version"></a>
 </p>
 <p><a href="#中文">中文</a> · <a href="#english">English</a> · <a href="docs/USER_GUIDE.zh-CN.md">使用指南</a> · <a href="SECURITY.md">安全策略</a> · <a href="docs/OPEN_SOURCE_AUDIT.md">审计报告</a></p>
 <p><sub>作者 &amp; 维护者 Author &amp; Maintainer <a href="https://github.com/yangyi-student">@yangyi-student</a></sub></p>
@@ -24,7 +24,7 @@
 
 ### 这是什么
 
-一个 Windows 桌面小工具：粘贴腾讯视频 / 优酷 / 爱奇艺等平台的播放页链接，程序把链接交给第三方解析端点，拿到媒体清单后在本机 `127.0.0.1` 上起一个播放器服务，用浏览器播放。
+一个 Windows 桌面小工具：粘贴腾讯视频 / 优酷 / 爱奇艺 / 哔哩哔哩等平台的播放页链接，程序把链接交给第三方解析端点，拿到媒体清单后在本机 `127.0.0.1` 上起一个播放器服务，用浏览器播放。
 
 它**不是**下载器，**不托管**任何视频，**不保存**账号信息。
 
@@ -33,6 +33,9 @@
 | 能力 | 说明 |
 |:---|:---|
 | 链接识别 | 自动补全协议，识别主流平台与解析直链 |
+| 平台入口 | 爱奇艺 / 腾讯视频 / 优酷视频 / 哔哩哔哩 四个快捷入口，点一下开官网，粘贴链接就地解析 |
+| 启动声明 | 每次启动弹窗：片源来自第三方聚合站，画面中广告真假未知，因轻信广告导致的损失由用户自负 |
+| B 站通道 | 番剧 / 影视 / 投稿原生解析：官方 `playurl` 直取（durl mp4 或 dash），失败自动转聚合站同名同集 m3u8，详见 [`docs/BILIBILI.md`](docs/BILIBILI.md) |
 | 多线路回退 | 主端点失败后按 `tier` 逐层探测 `parsers.json` 中的备用线路 |
 | 并发抢跑 | 同类线路并发探测，先出可用结果者胜出 |
 | 本地播放器 | 内嵌 hls.js 1.5.17，直连与本机代理两种模式，支持快进、全屏、重载 |
@@ -108,6 +111,8 @@ python vip_stream_resolver.py
 
 字段约束见 [`parsers.schema.json`](parsers.schema.json)。`resolver.example` 仅用于展示格式，不是内置线路；配置存在但格式错误时会明确报错，不会静默换一组服务。
 
+**B 站凭据**：大会员 Cookie 写在同目录 `bili.json` 的 `sessdata` 字段（也可用环境变量 `BILI_SESSDATA` 覆盖）。留空时会员集只能拿 180 秒试看，会自动走聚合兜底。另有开关 `prefer_original`：优先播采集站原始 mp4（`vod_down_url`）。该文件已加入 `.gitignore`，不会随仓库分发。完整字段说明见 [`docs/BILIBILI.md`](docs/BILIBILI.md)。
+
 ### 测试与构建
 
 ```powershell
@@ -179,6 +184,7 @@ tests/                   离线测试 · 显式在线集成脚本
 - **无关联**：本项目与腾讯视频、优酷、爱奇艺、芒果 TV 等平台，以及 `parsers.json` 中列出的任何第三方服务，均无隶属、合作、授权或背书关系。平台名称、商标与内容归各自权利人所有。
 - **依赖第三方**：解析线路由第三方维护，其可用性、返回内容、日志记录与合规状况不受本项目控制。线路失效、返回异常内容或服务变更，不属于本项目的缺陷范围。
 - **不含破解组件**：仓库中不包含账号登录、会员凭据、付费绕过或 DRM 解密实现；程序能力完全取决于第三方端点返回的结果。
+- **片源与广告**：视频画面中的贴片、中插、悬浮、水印、二维码、推广链接等广告均由第三方插入，本项目无法核实其真实性、合法性与安全性。请勿扫码、不要转账、不要填写个人信息；因轻信视频中广告而造成的任何损失，与本项目作者无关。
 - **使用责任**：请在所在地区法律、平台服务条款与版权要求允许的范围内使用；不得用于商业传播、二次分发受版权保护的内容或其他违法用途。因使用产生的后果由使用者自行承担。
 - **无担保**：软件按 MIT 许可证“现状”提供，不附带任何明示或默示担保，包括适销性、特定用途适用性与不侵权担保。
 - **责任限制**：在适用法律允许的最大范围内，作者与贡献者不对因使用或无法使用本项目而产生的任何直接、间接、附带或后果性损失承担责任。
@@ -205,6 +211,7 @@ It is not a downloader, it hosts no video, and it stores no account data.
 | Capability | Detail |
 |:---|:---|
 | Link handling | Normalises protocols, recognises major platforms and already-resolved links |
+| Bilibili channel | Native bangumi / film / video resolution: official `playurl` (durl mp4 or dash) first, then same-title same-episode m3u8 from aggregation sites — see [`docs/BILIBILI.md`](docs/BILIBILI.md) |
 | Tiered fallback | Probes `parsers.json` endpoints by `tier` after the primary endpoint fails |
 | Concurrent racing | Same-tier endpoints are raced; the first usable result wins |
 | Local player | Bundled hls.js 1.5.17 with direct and loopback-proxy modes, seek, fullscreen, reload |
@@ -280,6 +287,8 @@ Paste a link and press **Enter**.
 
 The schema lives in [`parsers.schema.json`](parsers.schema.json). `resolver.example` documents the format only and is not a bundled endpoint; a malformed existing file reports an error instead of silently switching services.
 
+**Bilibili credentials**: put the premium (大会员) cookie in `sessdata` inside a sibling `bili.json`, or override it with the `BILI_SESSDATA` environment variable. Leaving it empty limits premium episodes to the official 180-second preview, and the engine falls back to aggregation sources automatically. One switch sits alongside it: `prefer_original` plays the site's uploaded original mp4. The file is git-ignored; full field reference in [`docs/BILIBILI.md`](docs/BILIBILI.md).
+
 ### Test and build
 
 ```powershell
@@ -345,6 +354,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for the workflow and code conventions, [S
 - **No affiliation.** This project has no affiliation with, partnership with, authorization from, or endorsement by Tencent Video, Youku, iQIYI, Mango TV, any other platform, or any endpoint listed in `parsers.json`. Platform names, trademarks, and content belong to their respective owners.
 - **Third-party dependency.** Resolver endpoints are operated by third parties. Their availability, returned content, logging, and compliance are outside this project's control. A dead endpoint, unexpected response, or service change is not a defect in this project.
 - **No circumvention components.** The repository contains no account login, membership credentials, payment bypass, or DRM decryption implementation; the program's capability is limited to whatever a third-party endpoint returns.
+- **Sources and ads.** Pre-roll, mid-roll, overlay, watermark, QR-code and promo-link ads inside the video are inserted by third parties; this project cannot verify their authenticity, legality or safety. Do not scan those codes, send money, or enter personal data. Any loss caused by trusting such an ad is unrelated to the author of this project.
 - **Your responsibility.** Use this project only where the law of your jurisdiction, platform terms of service, and copyright requirements allow it. Do not use it for commercial distribution, redistribution of copyrighted material, or any unlawful purpose. You bear the consequences of your own use.
 - **No warranty.** The software is provided "AS IS" under the MIT License, without warranties or conditions of any kind, express or implied, including merchantability, fitness for a particular purpose, and non-infringement.
 - **Limitation of liability.** To the maximum extent permitted by applicable law, the author and contributors are not liable for any direct, indirect, incidental, or consequential loss arising from the use of, or inability to use, this project.
